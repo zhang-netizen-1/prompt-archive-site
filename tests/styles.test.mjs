@@ -41,7 +41,7 @@ test('全站 select 共用内缩箭头，保留文字间距、宽度约束与焦
   assert.match(select, /background-repeat: no-repeat;/);
   assert.match(select, /background-position: right 12px center;/);
   assert.match(select, /background-size: 10px 6px;/);
-  assert.match(select, /min-height: 40px;/);
+  assert.match(select, /min-height: 44px;/);
   assert.match(select, /line-height: 1\.5;/);
   assert.match(select, /min-width: 0; max-width: 100%;/);
   assert.match(css, /:focus-visible\s*\{ outline: 2px solid var\(--ink\); outline-offset: 2px; box-shadow: 0 0 0 4px var\(--chalk\); \}/);

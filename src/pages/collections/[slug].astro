@@ -20,7 +20,7 @@ const cases = collection.caseSlugs.map((s) => getCase(s)).filter((c) => c != nul
 <SiteLayout title={`${collection.title} · 合集`} description={collection.description} darkHero>
   <section class="collection-hero">
     <div class="container">
-      <p class="collection-source">合集 · {collection.sourceDisplay}</p>
+      <p class="collection-source" title={collection.sourceDisplay}>合集</p>
       <h1>{collection.title}</h1>
       <p>{collection.description}</p>
     </div>

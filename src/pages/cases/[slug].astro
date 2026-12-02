@@ -21,7 +21,6 @@ const { caseItem } = Astro.props;
 
 const collection = caseItem.collection ? getCollection(caseItem.collection) : undefined;
 const { prev, next } = getCaseNeighbors(caseItem);
-const hasMedia = caseItem.media.length > 0;
 const statement = evidenceStatement(caseItem);
 const listHref = caseItem.medium === 'video' ? '/videos/' : '/images/';
 const listLabel = caseItem.medium === 'video' ? '视频案例' : '图像案例';
@@ -67,11 +66,11 @@ const hasChain = chainItems.length > 0 || backLinks.length > 0;
       </header>
     </div>
 
-    {hasMedia && <section class="case-media-section" aria-label="案例媒体">
+    <section class="case-media-section" aria-label="案例媒体">
       <div class="container reading" data-gallery>
         <MediaGallery media={caseItem.media} medium={caseItem.medium} title={caseItem.title} />
       </div>
-    </section>}
+    </section>
 
     <div class="container reading">
       <div class="case-lead">
@@ -87,7 +86,6 @@ const hasChain = chainItems.length > 0 || backLinks.length > 0;
       <div class="container reading">
         <h2 class="section-title"><span class="section-no">01</span> 提示词原文</h2>
         <PromptBlock blocks={caseItem.promptBlocks} slug={caseItem.slug} title={caseItem.title} />
-        {!hasMedia && <MediaGallery media={caseItem.media} medium={caseItem.medium} title={caseItem.title} />}
       </div>
     </section>
 
@@ -200,6 +198,24 @@ const hasChain = chainItems.length > 0 || backLinks.length > 0;
   <script>
     const dock = document.querySelector<HTMLElement>('.case-dock');
     const promptHead = document.querySelector<HTMLElement>('.prompt-block-head');
+    const lead = document.querySelector<HTMLElement>('.case-lead');
+    const mediaSection = document.querySelector<HTMLElement>('.case-media-section');
+    const clearLead = () => {
+      if (!dock || !lead || !mediaSection) return;
+      mediaSection.style.paddingBottom = '';
+      if (getComputedStyle(dock).display === 'none') return;
+      const dockBox = dock.getBoundingClientRect();
+      if (dockBox.height < 8) return;
+      const leadBox = lead.getBoundingClientRect();
+      const overlap = leadBox.bottom - dockBox.top;
+      if (overlap > 0 && leadBox.top < dockBox.top - 8) {
+        const current = parseFloat(getComputedStyle(mediaSection).paddingBottom) || 0;
+        mediaSection.style.paddingBottom = `${Math.max(32, current - overlap - 16)}px`;
+      }
+    };
+    clearLead();
+    window.addEventListener('resize', clearLead);
+    document.querySelector('video')?.addEventListener('loadedmetadata', clearLead);
     if (dock && promptHead) {
       const place = () => {
         const box = promptHead.getBoundingClientRect();

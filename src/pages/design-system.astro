@@ -1,0 +1,423 @@
+---
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import EvidenceBadge from '../components/EvidenceBadge.astro';
+
+const icons = ['search', 'image', 'video', 'play', 'copy', 'check', 'note', 'arrow-right', 'filter', 'close', 'external', 'film'] as const;
+const colors: { token: string; name: string; on: 'chalk' | 'ink' }[] = [
+  { token: '--desk', name: '桌面', on: 'chalk' },
+  { token: '--desk-2', name: '媒体区', on: 'chalk' },
+  { token: '--line', name: '桌面细线', on: 'chalk' },
+  { token: '--line-strong', name: '强细线', on: 'chalk' },
+  { token: '--chalk', name: '粉笔', on: 'ink' },
+  { token: '--chalk-2', name: '次级粉笔', on: 'ink' },
+  { token: '--chalk-3', name: '弱粉笔', on: 'ink' },
+  { token: '--paper', name: '纸面', on: 'ink' },
+  { token: '--paper-2', name: '衬纸', on: 'ink' },
+  { token: '--paper-shade', name: '表头', on: 'ink' },
+  { token: '--ink', name: '墨', on: 'chalk' },
+  { token: '--ink-2', name: '次级墨', on: 'chalk' },
+  { token: '--ink-3', name: '弱墨', on: 'chalk' },
+  { token: '--rule', name: '纸上横线', on: 'ink' },
+  { token: '--cover-video', name: '视频封面底', on: 'ink' },
+  { token: '--cover-image', name: '图像封面底', on: 'ink' },
+  { token: '--hl', name: '荧光笔', on: 'ink' },
+  { token: '--green', name: '成功', on: 'chalk' },
+  { token: '--danger', name: '失败', on: 'chalk' },
+  { token: '--code-bg', name: '提示词屏', on: 'chalk' },
+  { token: '--code-text', name: '屏幕字', on: 'ink' },
+  { token: '--code-line', name: '屏幕边', on: 'chalk' },
+];
+const typeScale = [
+  ['--fs-12', '导航、按钮、元信息'],
+  ['--fs-14', '摘要、提示词正文'],
+  ['--fs-16', '界面正文、卡片标题'],
+  ['--fs-20', '区块标题'],
+  ['--fs-28', '窄屏案例标题'],
+  ['--fs-36', '页面标题'],
+];
+const spaces = ['--sp-4', '--sp-8', '--sp-12', '--sp-16', '--sp-24', '--sp-32', '--sp-48', '--sp-64'];
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>设计系统 · AI 提示词档案馆</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="/">
+          <span class="brand-glyph">PA</span>
+          <span class="brand-name">AI 提示词档案馆</span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="/images/">图像案例 <span class="nav-no">01</span></a>
+          <a href="/videos/">视频案例 <span class="nav-no">02</span></a>
+          <a href="/cases/">搜索 <span class="nav-no">03</span></a>
+        </nav>
+        <div class="header-cta">
+          <a class="header-search-link" href="#principles">设计系统</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="ds">
+      <nav class="ds-index" aria-label="设计系统目录">
+        <a href="#principles">原则</a>
+        <a href="#color">颜色</a>
+        <a href="#type">文字</a>
+        <a href="#space">间距</a>
+        <a href="#material">材料</a>
+        <a href="#components">组件</a>
+        <a href="#evidence">媒体身份</a>
+        <a href="#order">页面顺序</a>
+        <a href="#limits">边界</a>
+        <a href="#adapt">适配</a>
+        <a href="#detail">细节</a>
+      </nav>
+
+      <main id="main">
+        <header class="ds-intro" id="principles">
+          <p class="mono">案头纸面档案</p>
+          <h1>设计系统</h1>
+          <p class="ds-lead">黑桌承托画面，文字和提示词住在纸上。这一页用的就是网站正在用的样式，色值从计算后的变量读出。</p>
+        </header>
+
+        <section class="ds-section" aria-labelledby="principles-title">
+          <h2 id="principles-title">原则</h2>
+          <ol class="ds-principles">
+            <li>黑桌承托画面，内容住在纸上。</li>
+            <li>媒体身份用文字说清，不用参考图冒充结果。</li>
+            <li>提示词逐字可复制。单段复制全文，多段只复制本段。</li>
+            <li>荧光黄只给附实测、搜索命中、复制成功和正文划重点。</li>
+            <li>按钮、输入和卡片保持直角。</li>
+          </ol>
+        </section>
+
+        <section class="ds-section" id="color" aria-labelledby="color-title">
+          <h2 id="color-title">颜色</h2>
+          <p class="ds-note">桌面上用粉笔色，纸面上用墨色。两套不要混。</p>
+          <div class="ds-swatches">
+            {colors.map((color) => (
+              <div class:list={['ds-swatch', color.on === 'chalk' ? 'is-chalk' : 'is-ink']} style={`background: var(${color.token})`}>
+                <strong>{color.name}</strong>
+                <span><code>{color.token}</code><b data-token={color.token}></b></span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section class="ds-section" id="type" aria-labelledby="type-title">
+          <h2 id="type-title">文字</h2>
+          <div class="ds-type-faces">
+            <article class="ds-paper">
+              <p class="mono">Geist · 界面</p>
+              <p class="ds-sans">先看画面，再复制提示词。</p>
+            </article>
+            <article class="ds-paper">
+              <p class="mono">Geist Mono · 编号</p>
+              <p class="ds-mono">PA-001 · 图像案例 01</p>
+            </article>
+            <article class="ds-paper">
+              <p class="mono">Courier Prime · 档案</p>
+              <p class="ds-type">摘要、档案编号和提示词用打字机。</p>
+            </article>
+          </div>
+          <div class="ds-paper ds-scale">
+            {typeScale.map(([token, use]) => (
+              <p style={`font-size: var(${token})`}><b data-token={token}></b> {use}</p>
+            ))}
+            <p class="ds-note">首页标题是阶梯外的例外：clamp(32px, 4vw, 44px)。<code>--fs-54</code> 写在令牌里，当前页面没有用。</p>
+          </div>
+        </section>
+
+        <section class="ds-section" id="space" aria-labelledby="space-title">
+          <h2 id="space-title">间距与版面</h2>
+          <div class="ds-paper">
+            {spaces.map((token) => (
+              <div class="ds-space">
+                <span><code>{token}</code> <b data-token={token}></b></span>
+                <i style={`width: var(${token})`}></i>
+              </div>
+            ))}
+          </div>
+          <dl class="ds-meta">
+            <div><dt>列表宽度</dt><dd><code>--container</code> 1200px</dd></div>
+            <div><dt>阅读宽度</dt><dd><code>--reading</code> 940px，左缘对齐页眉</dd></div>
+            <div><dt>断点</dt><dd>1199 两列 · 1023 底部复制 · 767 一列 · 479 参考图一列</dd></div>
+          </dl>
+        </section>
+
+        <section class="ds-section" id="material" aria-labelledby="material-title">
+          <h2 id="material-title">材料</h2>
+          <div class="ds-materials">
+            <article class="case-card ds-card">
+              <div class="card-media">
+                <div class="photo">
+                  <img src="/media/d0046d3a9c1a05e6-h264-720p-v1-poster.png" alt="索引卡示意：一条有成片的案例画面" />
+                </div>
+              </div>
+              <div class="card-holes" aria-hidden="true"></div>
+              <div class="card-body">
+                <div class="card-meta">
+                  <span>PA-001</span>
+                  <span>视频</span>
+                  <EvidenceBadge item={{ evidence: 'film-attached' }} />
+                </div>
+                <h3 class="card-title">圣诞夜雪街追逐</h3>
+                <p class="card-summary">纸面、打孔、胶带和横线摘要。列表里的卡片会轻微旋转。</p>
+                <div class="card-tags"><span class="tag">节日</span><span class="tag">追逐</span></div>
+              </div>
+            </article>
+            <article class="prompt-block ds-prompt">
+              <div class="prompt-block-head">
+                <span class="prompt-name">提示词原文 <span class="prompt-count">· 示意</span></span>
+                <button class="copy-btn" type="button"><Icon name="copy" size={16} /><span>复制全文</span></button>
+              </div>
+              <pre class="prompt-text">提示词住在纸块里，正文区是一块深色屏幕。复制按钮贴在原文旁边。</pre>
+            </article>
+          </div>
+        </section>
+
+        <section class="ds-section" id="components" aria-labelledby="components-title">
+          <h2 id="components-title">组件</h2>
+          <div class="ds-row">
+            <button class="btn btn-primary" type="button">主要按钮</button>
+            <button class="btn btn-ghost" type="button">幽灵按钮</button>
+            <button class="copy-btn" type="button"><Icon name="copy" size={16} /><span>复制全文</span></button>
+            <button class="copy-btn copied" type="button"><Icon name="check" size={16} /><span>已复制</span></button>
+          </div>
+          <p class="ds-note">荧光黄只出现在「已复制」。默认按钮是墨色。</p>
+
+          <div class="ds-sample">
+            <div class="site-nav">
+              <a href="/images/">图像案例 <span class="nav-no">01</span></a>
+              <a href="/videos/" aria-current="page">视频案例 <span class="nav-no">02</span></a>
+            </div>
+            <form class="hero-search" action="/cases/" method="get" role="search">
+              <label class="hero-search-field">
+                <Icon name="search" size={16} />
+                <input type="search" name="q" placeholder="输入关键词找提示词" aria-label="搜索示意" />
+              </label>
+              <button class="btn hero-search-submit" type="submit">搜索</button>
+            </form>
+          </div>
+
+          <div class="ds-row">
+            <span class="tag">标签</span>
+            <span class="medium-chip video">视频案例</span>
+            <span class="scenario-chips is-plain"><a class="scenario-chip" href="/cases/?topic=节日">节日 <span>12</span></a></span>
+            <span class="scenario-chips"><button class="scenario-chip" type="button" aria-pressed="true">已选主题</button></span>
+          </div>
+
+          <ul class="ds-icons">
+            {icons.map((name) => (
+              <li><Icon name={name} /><span>{name}</span></li>
+            ))}
+          </ul>
+
+          <div class="empty-state">
+            <p class="empty-title"><strong>没有匹配的案例</strong></p>
+            <p class="empty-hint">换一个关键词，或清空搜索与筛选再试。</p>
+          </div>
+        </section>
+
+        <section class="ds-section" id="evidence" aria-labelledby="evidence-title">
+          <h2 id="evidence-title">媒体身份</h2>
+          <div class="ds-row">
+            <EvidenceBadge item={{ evidence: 'film-attached' }} />
+            <EvidenceBadge item={{ evidence: 'result-attached' }} />
+            <EvidenceBadge item={{ evidence: 'source-example' }} />
+            <EvidenceBadge item={{ evidence: 'author-tested' }} />
+            <EvidenceBadge item={{ evidence: 'no-record' }} />
+          </div>
+          <p class="ds-note">只有前两枚用荧光黄。源资料示例是细线，作者称已测是虚线，仅提示词不装结果图。</p>
+          <p class="search-card ds-hit">搜索命中用同一支黄：<mark>微表情</mark>。词只在正文里时，卡片写「提示词里」。</p>
+        </section>
+
+        <section class="ds-section" id="order" aria-labelledby="order-title">
+          <h2 id="order-title">页面顺序</h2>
+          <div class="ds-orders">
+            <article>
+              <h3>首页</h3>
+              <p>一句话、搜索、入口、一张没有标题的照片。下面是精选案例。</p>
+            </article>
+            <article>
+              <h3>列表</h3>
+              <p>标题，筛选，卡片。图像合集放在卡片后面。</p>
+            </article>
+            <article>
+              <h3>案例</h3>
+              <p>标题和状态，画面，摘要和标签，提示词，来源。手机底部先留着复制。</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="ds-section" id="limits" aria-labelledby="limits-title">
+          <h2 id="limits-title">边界</h2>
+          <ul class="ds-limits">
+            <li>公开导航是图像、视频、搜索。不放方法笔记。</li>
+            <li>荧光黄不铺到导航、搜索按钮、焦点和悬停。</li>
+            <li>卡片不倒圆角，不做玻璃和大面积渐变。</li>
+            <li>筛选项只从真实内容来。</li>
+          </ul>
+          <p class="ds-note">书面规则在 <code>docs/视觉设计规范.md</code>。令牌只维护 <code>src/styles/global.css</code>。</p>
+        </section>
+
+        <section class="ds-section" id="adapt" aria-labelledby="adapt-title">
+          <h2 id="adapt-title">适配</h2>
+          <p class="ds-note">窄屏只改排列，以及手够不着的动作。信息不删，画面和提示词也不改成左右栏。放大到 200% 会走到 767 这档，和手机同一套折行。</p>
+          <div class="ds-orders">
+            <article>
+              <h3>≥1200</h3>
+              <p>卡片三列。首页左文右图。案例页保持单列。</p>
+            </article>
+            <article>
+              <h3>768–1199</h3>
+              <p>卡片两列。首页照片落到文字下面，最宽 760px 并居中。导航仍是文字。</p>
+            </article>
+            <article>
+              <h3>≤1023</h3>
+              <p>案例底部固定复制或「到提示词原文」，并让出 Home 指示条。提示词出现后底栏让开。</p>
+            </article>
+            <article>
+              <h3>≤767</h3>
+              <p>卡片一列并且占满内容区。页脚改成一列。页边距 16。筛选芯片横滑，右侧淡出。首页场景文字仍换行。</p>
+            </article>
+            <article>
+              <h3>≤479</h3>
+              <p>多张参考图改成一列。单张画面仍是完整比例。</p>
+            </article>
+            <article>
+              <h3>不变</h3>
+              <p>提示词保持 14px 并且全文换行。状态文字不隐藏。复制不藏进悬停。页面本身不横向滚动。</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="ds-section" id="detail" aria-labelledby="detail-title">
+          <h2 id="detail-title">细节</h2>
+          <div class="ds-orders">
+            <article>
+              <h3>手和点击</h3>
+              <p>抬起和跟手倾斜只给鼠标。触屏不靠悬停才看见标题或复制。导航、复制、页眉搜索、筛选下拉、清除筛选、筛选芯片、媒体标签和灯箱关闭以 44px 为高。灯箱关闭跟着图片。首页的场景文字是链接，不撑到 44。徽章不是按钮。</p>
+            </article>
+            <article>
+              <h3>截断</h3>
+              <p>标题一行，摘要三行，无图摘录六行，省略的全文在案例页。提示词不截断、不折叠。只有表格可以自己横滑。</p>
+            </article>
+            <article>
+              <h3>层叠和动效</h3>
+              <p>页眉 50，案例底栏 40，桌面提示词条 5。锚点让出页眉。底栏和吸顶条不同时粘着。动效 140–180ms，只做反馈。减弱动态时全部停。视频不自动播放。</p>
+            </article>
+            <article>
+              <h3>字号为什么用 px</h3>
+              <p>摘要横线按 23px 一行画死。改成 rem，用户放大默认字号时字和线会错开。整页缩放走上面的断点。</p>
+            </article>
+            <article>
+              <h3>画面</h3>
+              <p>列表保持原始比例。案例页单张最高约 62vh，点击可看全图。裁切不能是这张图的唯一版本。替代文本写明成片、示例或参考。</p>
+            </article>
+            <article>
+              <h3>不单独立的</h3>
+              <p>按下缩放、骨架屏、第二套深色主题、从右到左、汉堡菜单。导航只有三项，折行即可。黑桌就是这套界面，不是可切换的暗色模式。</p>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <style>
+      .ds {
+        display: grid;
+        grid-template-columns: 148px minmax(0, 1fr);
+        gap: var(--sp-48);
+        max-width: var(--container);
+        margin: 0 auto;
+        padding: var(--sp-48) var(--sp-32) var(--sp-64);
+      }
+      .ds-index {
+        position: sticky;
+        top: 84px;
+        align-self: start;
+        display: flex;
+        flex-direction: column;
+        gap: var(--sp-8);
+        font-family: var(--font-mono);
+        font-size: var(--fs-12);
+        letter-spacing: 0.08em;
+      }
+      .ds-index a { color: var(--chalk-2); }
+      .ds-index a:hover { color: var(--paper); }
+      .ds-intro h1 { font-size: var(--fs-36); margin: var(--sp-8) 0 var(--sp-16); }
+      .ds-lead, .ds-note { color: var(--chalk-2); max-width: 42em; }
+      .ds-section { padding-top: var(--sp-48); scroll-margin-top: 92px; }
+      .ds-section h2 { font-size: var(--fs-20); margin-bottom: var(--sp-16); }
+      .ds-principles, .ds-limits { margin: 0; padding-left: 1.2em; color: var(--chalk); }
+      .ds-principles li, .ds-limits li { margin: var(--sp-8) 0; }
+      .ds-swatches, .ds-type-faces, .ds-orders, .ds-materials {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: var(--sp-12);
+      }
+      .ds-materials { align-items: start; }
+      .ds-swatch {
+        min-height: 112px;
+        padding: var(--sp-12);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        border: 1px solid var(--line);
+      }
+      .ds-swatch span, .ds-scale b, .ds-space b { font-family: var(--font-mono); font-size: var(--fs-12); font-weight: 400; }
+      .ds-swatch span { display: flex; flex-direction: column; gap: var(--sp-4); }
+      .ds-swatch code, .ds-space code { font-family: var(--font-mono); font-size: var(--fs-12); }
+      .ds-swatch.is-chalk { color: var(--chalk); }
+      .ds-swatch.is-ink { color: var(--ink); }
+      .ds-paper {
+        background: var(--paper);
+        color: var(--ink);
+        padding: var(--sp-16);
+        box-shadow: var(--shadow-paper);
+      }
+      .ds-paper .mono { color: var(--ink-3); }
+      .ds-sans { margin: var(--sp-12) 0 0; font-size: var(--fs-20); font-weight: 700; }
+      .ds-mono { margin: var(--sp-12) 0 0; font-family: var(--font-mono); letter-spacing: 0.12em; }
+      .ds-type { margin: var(--sp-12) 0 0; font-family: var(--font-type); }
+      .ds-scale { display: flex; flex-direction: column; gap: var(--sp-12); margin-top: var(--sp-16); }
+      .ds-scale p { margin: 0; line-height: 1.3; }
+      .ds-scale .ds-note, .ds-paper .ds-note { color: var(--ink-2); }
+      .ds-space { display: grid; grid-template-columns: 160px 1fr; gap: var(--sp-16); align-items: center; padding: var(--sp-8) 0; border-bottom: 1px solid var(--rule); }
+      .ds-space i { display: block; height: 8px; background: var(--ink); }
+      .ds-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--sp-16); margin: var(--sp-16) 0 0; }
+      .ds-meta dt { font-family: var(--font-mono); font-size: var(--fs-12); letter-spacing: 0.08em; color: var(--chalk-3); }
+      .ds-meta dd { margin: var(--sp-4) 0 0; color: var(--chalk); }
+      .ds-card { max-width: 340px; transform: rotate(-0.7deg); }
+      .ds-prompt { margin-top: 0; }
+      .ds-row, .ds-sample { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-12); margin: var(--sp-16) 0; }
+      .ds-sample { align-items: stretch; }
+      .ds-sample .hero-search { margin-top: 0; min-width: min(100%, 420px); flex: 1; }
+      .ds-icons { list-style: none; display: flex; flex-wrap: wrap; gap: var(--sp-12); padding: 0; margin: var(--sp-16) 0; }
+      .ds-icons li { display: flex; align-items: center; gap: var(--sp-8); color: var(--chalk-2); font-family: var(--font-mono); font-size: var(--fs-12); }
+      .ds-hit { margin: var(--sp-16) 0 0; color: var(--chalk); }
+      .ds-orders article { border-top: 1px solid var(--line); padding-top: var(--sp-12); }
+      .ds-orders h3 { font-size: var(--fs-16); margin-bottom: var(--sp-8); }
+      .ds-orders p { margin: 0; color: var(--chalk-2); }
+      @media (max-width: 767px) {
+        .ds { grid-template-columns: 1fr; gap: var(--sp-24); padding: var(--sp-32) var(--sp-16) var(--sp-64); }
+        .ds-index { position: static; flex-direction: row; flex-wrap: wrap; }
+        .ds-space { grid-template-columns: 1fr; }
+      }
+    </style>
+    <script>
+      const root = getComputedStyle(document.documentElement);
+      document.querySelectorAll<HTMLElement>('[data-token]').forEach((node) => {
+        const name = node.dataset.token ?? '';
+        node.textContent = root.getPropertyValue(name).trim();
+      });
+    </script>
+  </body>
+</html>
