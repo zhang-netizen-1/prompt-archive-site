@@ -73,6 +73,16 @@ test('分页按全部匹配计数，每次增加24条；切换条件可重置', 
   assert.equal(display.pageMatches(items, { query: '不存在' }, 24).matches.length, 0);
 });
 
+test('词只出现在正文时给出片段；标题里已有则不重复', () => {
+  const body = '镜头缓慢推进。她的微表情从平静转到克制的笑。然后切到窗外的雪。';
+  assert.equal(display.matchExcerpt('克制微表情五段', body, '微表情'), '');
+  const excerpt = display.matchExcerpt('一条没有这个词的标题', body, '微表情');
+  assert.match(excerpt, /^镜头缓慢推进。她的微表情从平静转到/);
+  assert.ok(excerpt.endsWith('…'));
+  assert.equal(display.matchExcerpt('标题', body, ''), '');
+  assert.equal(display.matchExcerpt('标题', '', '雪'), '');
+});
+
 test('高亮分段保留原始文本；中文、大小写和HTML均按纯文本处理', () => {
   const text = '<img onerror="alert(1)">圣诞 Christmas 圣诞';
   const parts = display.highlightParts(text, '圣诞 christmas');

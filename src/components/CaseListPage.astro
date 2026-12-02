@@ -20,16 +20,19 @@ const evidenceOptions = getFilterOptions(cases, 'evidence');
     <section class="case-header" style="padding-bottom:0">
       <h1 class="page-title">{siteTitle}</h1>
       <p class="case-summary">{intro}</p>
-      {collectionLinks.length > 0 && (
-        <div class="case-tags">
-          {collectionLinks.map((c) => <a class="tag" style="text-decoration:none" href={c.href}>{c.label}</a>)}
-        </div>
-      )}
     </section>
     <ListFilter topics={topics} evidenceOptions={evidenceOptions} topicParam={Astro.url.searchParams.get('topic') ?? ''} />
     <div class="grid-cases archive-grid" data-case-grid data-masonry>
       {cases.map((item) => <CaseCard item={item} />)}
     </div>
     <div class="load-more-row"><button class="btn btn-ghost" type="button" data-load-more hidden>加载更多</button></div>
+    {collectionLinks.length > 0 && (
+      <section class="collection-index" aria-labelledby="collection-index-title">
+        <h2 id="collection-index-title">按合集看</h2>
+        <div class="case-tags">
+          {collectionLinks.map((c) => <a class="tag" href={c.href}>{c.label}</a>)}
+        </div>
+      </section>
+    )}
   </div>
 </SiteLayout>

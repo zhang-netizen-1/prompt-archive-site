@@ -25,6 +25,8 @@ const hasMedia = caseItem.media.length > 0;
 const statement = evidenceStatement(caseItem);
 const listHref = caseItem.medium === 'video' ? '/videos/' : '/images/';
 const listLabel = caseItem.medium === 'video' ? '视频案例' : '图像案例';
+const detailHref = `${import.meta.env.PUBLIC_SITE_BASE_PATH ?? ''}/cases/${caseItem.slug}/`;
+const singlePrompt = caseItem.promptBlocks.length === 1;
 
 // 制作链路：只有清单里确有独立提示词的关联案例才进入此区
 const chainItems = caseItem.chain
@@ -37,34 +39,30 @@ const backLinks = getAllCases()
 const hasChain = chainItems.length > 0 || backLinks.length > 0;
 ---
 <SiteLayout title={`${caseItem.title} · ${listLabel}`} description={caseItem.summary} activeNav={caseItem.medium === 'video' ? 'videos' : 'images'}>
-  <article>
+  <article class="case-article">
     <div class="container reading">
-      <nav class="breadcrumbs" aria-label="面包屑">
-        <a href="/">首页</a>
-        <span aria-hidden="true">/</span>
-        <a href={listHref}>{listLabel}</a>
-        {collection && (
-          <>
-            <span aria-hidden="true">/</span>
-            <a href={`/collections/${collection.slug}/`}>{collection.title}</a>
-          </>
-        )}
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{caseItem.title}</span>
-      </nav>
-      <header class="case-header" style="padding-top:0">
-        <p class="case-file-no">{caseItem.archiveNo} · CASE FILE</p>
-        <h1>{caseItem.title}</h1>
-        <p class="case-summary">{caseItem.summary}</p>
-        <div class="case-tags">
-          <span class="tag">{caseItem.topic}</span>
-          {caseItem.tags.map((t) => <span class="tag">{t}</span>)}
-        </div>
-        <div class="case-meta-line">
-          <span class={`medium-chip ${caseItem.medium}`}>{caseItem.medium === 'video' ? '视频案例' : '图像案例'}</span>
-          <EvidenceBadge item={caseItem} dark />
-          <span class="evidence-statement">{statement.text}</span>
-          {caseItem.duration && <span>时长：{caseItem.duration}</span>}
+      <header class="case-header">
+        <nav class="breadcrumbs" aria-label="面包屑">
+          <a href="/">首页</a>
+          <span aria-hidden="true">/</span>
+          <a href={listHref}>{listLabel}</a>
+          {collection && (
+            <>
+              <span aria-hidden="true">/</span>
+              <a href={`/collections/${collection.slug}/`}>{collection.title}</a>
+            </>
+          )}
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{caseItem.title}</span>
+        </nav>
+        <p class="case-file-no">{caseItem.archiveNo}</p>
+        <div class="case-title-line">
+          <h1>{caseItem.title}</h1>
+          <div class="case-title-meta">
+            <span class={`medium-chip ${caseItem.medium}`}>{caseItem.medium === 'video' ? '视频案例' : '图像案例'}</span>
+            <EvidenceBadge item={caseItem} dark />
+            {caseItem.duration && <span class="case-duration">时长 {caseItem.duration}</span>}
+          </div>
         </div>
       </header>
     </div>
@@ -74,6 +72,16 @@ const hasChain = chainItems.length > 0 || backLinks.length > 0;
         <MediaGallery media={caseItem.media} medium={caseItem.medium} title={caseItem.title} />
       </div>
     </section>}
+
+    <div class="container reading">
+      <div class="case-lead">
+        <p class="case-summary">{caseItem.summary}</p>
+        <div class="case-tags">
+          <span class="tag">{caseItem.topic}</span>
+          {caseItem.tags.map((t) => <span class="tag">{t}</span>)}
+        </div>
+      </div>
+    </div>
 
     <section class="case-prompt-section" id="prompt" aria-label="提示词原文">
       <div class="container reading">
@@ -168,5 +176,39 @@ const hasChain = chainItems.length > 0 || backLinks.length > 0;
       )}
     </nav>
     </div>
+    <div class="case-dock" data-copy-context>
+      {singlePrompt ? (
+        <button
+          class="copy-btn"
+          type="button"
+          data-copy-button
+          data-copy-source={`prompt-json-${caseItem.slug}-0`}
+          data-copy-slug={caseItem.slug}
+          data-copy-title={caseItem.title}
+          data-copy-href={detailHref}
+          data-copy-mode="full"
+        >
+          <Icon name="copy" size={16} />
+          <span data-copy-text>复制全文</span>
+        </button>
+      ) : (
+        <a class="case-dock-jump" href="#prompt">到提示词原文</a>
+      )}
+      <span class="copy-feedback" data-copy-feedback aria-live="polite"></span>
+    </div>
   </article>
+  <script>
+    const dock = document.querySelector<HTMLElement>('.case-dock');
+    const promptHead = document.querySelector<HTMLElement>('.prompt-block-head');
+    if (dock && promptHead) {
+      const place = () => {
+        const box = promptHead.getBoundingClientRect();
+        const reading = box.top < window.innerHeight - 88 && box.bottom > 72;
+        dock.classList.toggle('is-hidden', reading);
+      };
+      place();
+      new IntersectionObserver(place).observe(promptHead);
+      window.addEventListener('scroll', place, { passive: true });
+    }
+  </script>
 </SiteLayout>

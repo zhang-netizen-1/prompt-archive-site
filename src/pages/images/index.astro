@@ -4,7 +4,7 @@ import { getAllCollections } from '../../lib/catalog';
 
 const collectionLinks = getAllCollections()
   .filter((c) => c.caseSlugs.length > 0)
-  .map((c) => ({ href: `/collections/${c.slug}/`, label: `合集：${c.title}` }));
+  .map((c) => ({ href: `/collections/${c.slug}/`, label: c.title }));
 ---
 <CaseListPage
   medium="image"

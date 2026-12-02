@@ -17,7 +17,7 @@ test('v2 墨字、反馈、状态和导航在实际实色背景上均达到4.5:1
   const soft = css.match(/--hl-soft:\s*rgba\(([^)]+)\)/)[1].split(',').map(Number);
   const softOnPaper = rgb('paper').map((value, i) => soft[i] * soft[3] + value * (1 - soft[3]));
   assert.ok(contrast(rgb('ink'), softOnPaper) >= 4.5);
-  assert.ok(contrast([163,51,39],rgb('paper')) >= 4.5);
+  assert.ok(contrast(rgb('danger'),rgb('paper')) >= 4.5);
 });
 
 test('原文封面只作视觉截行，卡片链接与复制按钮分别接收交互', () => {

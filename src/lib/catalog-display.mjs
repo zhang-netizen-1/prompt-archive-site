@@ -72,6 +72,29 @@ export function pageMatches(items, filters = {}, limit = PAGE_SIZE) {
   return { matches, shown: matches.slice(0, limit), remaining: Math.max(0, matches.length - limit) };
 }
 
+/**
+ * 标题、摘要、标签里都没有某个检索词时，从正文截一段给卡片说明原因。
+ * 返回纯文本，调用方用文本节点写入。
+ */
+export function matchExcerpt(visibleText, sourceText, query, radius = 18) {
+  const terms = queryTerms(query);
+  const source = String(sourceText ?? '');
+  if (!terms.length || !source) return '';
+  const visible = String(visibleText ?? '').toLowerCase();
+  const missing = terms.filter((term) => !visible.includes(term));
+  if (!missing.length) return '';
+  const lower = source.toLowerCase();
+  const term = missing.find((item) => lower.includes(item));
+  if (!term) return '';
+  const index = lower.indexOf(term);
+  const start = Math.max(0, index - radius);
+  const end = Math.min(source.length, index + term.length + radius);
+  let excerpt = source.slice(start, end).replace(/\s+/g, ' ').trim();
+  if (start > 0) excerpt = `…${excerpt}`;
+  if (end < source.length) excerpt = `${excerpt}…`;
+  return excerpt;
+}
+
 /** 返回文本分段；调用方用文本节点写入，绝不把用户输入当作 HTML。 */
 export function highlightParts(text, query) {
   const terms = queryTerms(query).sort((a, b) => b.length - a.length);

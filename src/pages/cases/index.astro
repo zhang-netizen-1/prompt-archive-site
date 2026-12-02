@@ -9,6 +9,7 @@ import { getAllCases, getFilterOptions } from '../../lib/catalog';
 const cases = getAllCases();
 const topics = getFilterOptions(cases, 'topic');
 const mediums = getFilterOptions(cases, 'medium');
+const evidenceOptions = getFilterOptions(cases, 'evidence');
 ---
 <SiteLayout title="全站搜索 · AI 提示词档案馆" activeNav="cases">
   <div class="container">
@@ -36,6 +37,13 @@ const mediums = getFilterOptions(cases, 'medium');
         <select data-filter-topic aria-label="按主题筛选">
           <option value="">全部主题</option>
           {topics.map(o => <option value={o.value}>{o.label}</option>)}
+        </select>
+      </label>
+      <label>
+        媒体状态
+        <select data-filter-evidence aria-label="按结果媒体状态筛选">
+          <option value="">全部状态</option>
+          {evidenceOptions.map(o => <option value={o.value}>{o.label}</option>)}
         </select>
       </label>
       <button class="reset" type="button" data-filter-reset>清空搜索与筛选</button>
@@ -83,21 +91,29 @@ const mediums = getFilterOptions(cases, 'medium');
   </style>
 
   <script>
-    import { PAGE_SIZE, pageMatches, highlightParts } from '../../lib/catalog-display.mjs';
+    import { PAGE_SIZE, pageMatches, highlightParts, matchExcerpt } from '../../lib/catalog-display.mjs';
     const input = document.querySelector<HTMLInputElement>('[data-search-input]')!;
     const mediumSelect = document.querySelector<HTMLSelectElement>('[data-filter-medium]')!;
     const topicSelect = document.querySelector<HTMLSelectElement>('[data-filter-topic]')!;
+    const evidenceSelect = document.querySelector<HTMLSelectElement>('[data-filter-evidence]')!;
     const grid = document.querySelector<HTMLElement>('[data-search-grid]')!;
     const empty = document.querySelector<HTMLElement>('[data-empty]')!;
     const count = document.querySelector<HTMLElement>('[data-result-count]')!;
     const more = document.querySelector<HTMLButtonElement>('[data-load-more]')!;
     const items = Array.from(grid.querySelectorAll<HTMLElement>('.case-card')).map(card => ({
       card, medium: card.dataset.medium, topic: card.dataset.topic,
+      evidence: card.dataset.evidence,
       searchText: card.dataset.search,
+      bodyText: card.dataset.body ?? '',
       title: card.querySelector<HTMLElement>('.card-detail-link')!,
       summary: card.querySelector<HTMLElement>('.card-summary')!,
+      hit: card.querySelector<HTMLElement>('[data-card-hit]'),
+      hitRow: card.querySelector<HTMLElement>('.card-hit'),
+      tags: Array.from(card.querySelectorAll<HTMLElement>('.card-tags .tag')),
       titleText: card.querySelector('.card-title')!.textContent ?? '',
       summaryText: card.querySelector('.card-summary')!.textContent ?? '',
+      tagTexts: Array.from(card.querySelectorAll('.card-tags .tag')).map((el) => el.textContent ?? ''),
+      badgeText: card.querySelector('.evidence-badge')?.textContent ?? '',
     }));
     let limit = PAGE_SIZE;
 
@@ -114,7 +130,7 @@ const mediums = getFilterOptions(cases, 'medium');
       if (reset) limit = PAGE_SIZE;
       const query = input.value.trim();
       const { matches, shown, remaining } = pageMatches(items, {
-        query, medium: mediumSelect.value, topic: topicSelect.value,
+        query, medium: mediumSelect.value, topic: topicSelect.value, evidence: evidenceSelect.value,
       }, limit);
       const visible = new Set(shown);
       for (const item of items) {
@@ -122,6 +138,19 @@ const mediums = getFilterOptions(cases, 'medium');
         if (!item.card.hidden) {
           highlight(item.title, item.titleText, query);
           highlight(item.summary, item.summaryText, query);
+          item.tags.forEach((tag, index) => highlight(tag, item.tagTexts[index] ?? '', query));
+          const excerpt = matchExcerpt(
+            [item.titleText, item.summaryText, item.badgeText, ...item.tagTexts].join('\n'),
+            item.bodyText,
+            query,
+          );
+          if (excerpt && item.hit && item.hitRow) {
+            highlight(item.hit, excerpt, query);
+            item.hitRow.hidden = false;
+          } else if (item.hitRow) {
+            item.hit?.replaceChildren();
+            item.hitRow.hidden = true;
+          }
         }
       }
       document.querySelectorAll<HTMLButtonElement>('[data-scenario-topic]').forEach(chip => {
@@ -137,6 +166,7 @@ const mediums = getFilterOptions(cases, 'medium');
       if (query) params.set('q', query);
       if (mediumSelect.value) params.set('medium', mediumSelect.value);
       if (topicSelect.value) params.set('topic', topicSelect.value);
+      if (evidenceSelect.value) params.set('evidence', evidenceSelect.value);
       history.replaceState(null, '', params.size ? `?${params}` : location.pathname);
     }
 
@@ -147,6 +177,7 @@ const mediums = getFilterOptions(cases, 'medium');
     });
     mediumSelect.addEventListener('change', () => apply());
     topicSelect.addEventListener('change', () => apply());
+    evidenceSelect.addEventListener('change', () => apply());
     document.querySelectorAll<HTMLButtonElement>('[data-scenario-topic]').forEach(chip => {
       chip.addEventListener('click', () => {
         clearTimeout(debounce);
@@ -161,6 +192,7 @@ const mediums = getFilterOptions(cases, 'medium');
         input.value = '';
         mediumSelect.value = '';
         topicSelect.value = '';
+        evidenceSelect.value = '';
         apply();
       });
     });
@@ -168,6 +200,7 @@ const mediums = getFilterOptions(cases, 'medium');
     input.value = params.get('q') ?? '';
     mediumSelect.value = params.get('medium') ?? '';
     topicSelect.value = params.get('topic') ?? '';
+    evidenceSelect.value = params.get('evidence') ?? '';
     apply();
   </script>
 </SiteLayout>

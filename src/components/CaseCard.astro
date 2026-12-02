@@ -21,13 +21,15 @@ const coverImage = item.media.find((m) => m.kind === 'image' && m.role === 'resu
   ?? item.media.find((m) => m.kind === 'image' && m.role === 'example')
   ?? item.media.find((m) => m.kind === 'image' && m.role === 'reference');
 const hasVisual = Boolean(poster || coverImage);
+const promptBody = item.promptBlocks.map((block) => block.raw).join('\n');
 
 ---
 <article class:list={['case-card', { 'search-card': search }]} data-copy-context
   data-medium={item.medium}
   data-topic={item.topic}
   data-evidence={item.evidence}
-  data-search={item.searchText}>
+  data-search={item.searchText}
+  data-body={search ? promptBody : undefined}>
   <div class="card-media">
     <div class="photo">
       {poster && (
@@ -56,6 +58,12 @@ const hasVisual = Boolean(poster || coverImage);
     </div>
     <h3 class="card-title" title={item.title}><a class="card-detail-link" href={`/cases/${item.slug}/`}><span class="card-title-text">{item.title}</span></a></h3>
     <p class="card-summary">{item.summary}</p>
+    {search && (
+      <p class="card-hit" hidden>
+        <span class="card-hit-label">提示词里</span>
+        <span data-card-hit></span>
+      </p>
+    )}
     <div class="card-tags">
       <span class="tag">{item.topic}</span>
       {item.tags.slice(0, 2).map((t) => <span class="tag">{t}</span>)}

@@ -44,7 +44,7 @@ test('全站 select 共用内缩箭头，保留文字间距、宽度约束与焦
   assert.match(select, /min-height: 40px;/);
   assert.match(select, /line-height: 1\.5;/);
   assert.match(select, /min-width: 0; max-width: 100%;/);
-  assert.match(css, /:focus-visible\s*\{ outline: 2px solid var\(--hl\); outline-offset: 2px; \}/);
+  assert.match(css, /:focus-visible\s*\{ outline: 2px solid var\(--ink\); outline-offset: 2px; box-shadow: 0 0 0 4px var\(--chalk\); \}/);
 
   const uri = select.match(/background-image: url\("(data:image\/svg\+xml,[^"]+)"\)/)[1];
   const svg = decodeURIComponent(uri.split(',')[1]);
