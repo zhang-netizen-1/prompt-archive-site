@@ -4,8 +4,7 @@ import Icon from '../../components/Icon.astro';
 import EvidenceBadge from '../../components/EvidenceBadge.astro';
 import MediaGallery from '../../components/MediaGallery.astro';
 import PromptBlock from '../../components/PromptBlock.astro';
-import NotePreview from '../../components/NotePreview.astro';
-import { getAllCases, getCase, getNote, getCollection, getCaseNeighbors, evidenceStatement } from '../../lib/catalog';
+import { getAllCases, getCase, getCollection, getCaseNeighbors, evidenceStatement } from '../../lib/catalog';
 import type { CaseItem } from '../../lib/catalog';
 
 export function getStaticPaths() {
@@ -20,7 +19,6 @@ interface Props {
 }
 const { caseItem } = Astro.props;
 
-const relatedNotes = caseItem.relatedNotes.map((s) => getNote(s)).filter((n) => n != null);
 const collection = caseItem.collection ? getCollection(caseItem.collection) : undefined;
 const { prev, next } = getCaseNeighbors(caseItem);
 const hasMedia = caseItem.media.length > 0;
@@ -151,17 +149,6 @@ const hasChain = chainItems.length > 0 || backLinks.length > 0;
               </li>
             ))}
           </ul>
-        </div>
-      </section>
-    )}
-
-    {relatedNotes.length > 0 && (
-      <section class="related-section" aria-label="关联笔记">
-        <div class="container reading">
-          <h2 class="section-title"><span class="section-no">04</span> 关联方法笔记</h2>
-          <div class="note-cards">
-            {relatedNotes.map((n) => n && <NotePreview note={n} />)}
-          </div>
         </div>
       </section>
     )}

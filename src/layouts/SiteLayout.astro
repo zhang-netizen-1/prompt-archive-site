@@ -1,26 +1,24 @@
 ---
 import '../styles/global.css';
 import Icon from '../components/Icon.astro';
-import { getAllCases, getListedNotes, getAllCollections } from '../lib/catalog';
+import { getAllCases, getAllCollections } from '../lib/catalog';
 
 const footerStats = {
   caseCount: getAllCases().length,
   filmCount: getAllCases().filter((c) => c.evidence === 'film-attached').length,
-  noteCount: getListedNotes().length,
   collectionCount: getAllCollections().length,
 };
-const { caseCount, filmCount, noteCount, collectionCount } = footerStats;
+const { caseCount, filmCount, collectionCount } = footerStats;
 
 interface Props {
   title: string;
   description?: string;
-  activeNav?: 'home' | 'images' | 'videos' | 'notes' | 'cases';
+  activeNav?: 'home' | 'images' | 'videos' | 'cases';
 }
 const { title, description = '可浏览、可检索、可复制的 AI 图像与视频提示词案例。', activeNav = 'home' } = Astro.props;
 const navItems = [
   { href: '/images/', label: '图像案例', no: '01', key: 'images' },
   { href: '/videos/', label: '视频案例', no: '02', key: 'videos' },
-  { href: '/notes/', label: '方法笔记', no: '03', key: 'notes' },
 ];
 ---
 <!doctype html>
@@ -52,7 +50,7 @@ const navItems = [
           <a class="header-search-link" href="/cases/" aria-current={activeNav === 'cases' ? 'page' : undefined} aria-label="全站搜索案例">
             <Icon name="search" size={15} />
             <span>搜索</span>
-            <span class="nav-no">04</span>
+            <span class="nav-no">03</span>
           </a>
         </div>
       </div>
@@ -74,14 +72,12 @@ const navItems = [
             <p class="footer-label">浏览</p>
             <a href="/images/">图像案例</a>
             <a href="/videos/">视频案例</a>
-            <a href="/notes/">方法笔记</a>
             <a href="/cases/">全站搜索</a>
           </nav>
           <div class="footer-col">
             <p class="footer-label">本馆收录</p>
             <p class="footer-stat"><span>案例</span><b>{caseCount}</b></p>
             <p class="footer-stat"><span>附实测成片</span><b>{filmCount}</b></p>
-            <p class="footer-stat"><span>方法笔记</span><b>{noteCount}</b></p>
             <p class="footer-stat"><span>合集</span><b>{collectionCount}</b></p>
           </div>
         </div>
@@ -150,7 +146,7 @@ const navItems = [
     (() => {
       const MAX_DEG = 4.5;          // 最大倾斜角
       const PERSPECTIVE = 1100;
-      const CARD_SEL = '.case-card, .note-card, .note-list-card';
+      const CARD_SEL = '.grid-cases .case-card';
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
       let card = null;              // 当前作用中的卡片

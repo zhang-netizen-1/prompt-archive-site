@@ -4,40 +4,27 @@ import CaseCard from '../components/CaseCard.astro';
 import ScenarioChips from '../components/ScenarioChips.astro';
 import RecentCopies from '../components/RecentCopies.astro';
 import Icon from '../components/Icon.astro';
-import NotePreview from '../components/NotePreview.astro';
-import { getFeaturedCases, getAllNotes, getListedNotes, getAllCases } from '../lib/catalog';
-import type { CaseItem, NoteItem } from '../lib/catalog';
+import { getFeaturedCases, getAllCases } from '../lib/catalog';
+import type { CaseItem } from '../lib/catalog';
 
-// 混合精选：视频案例、图像案例与方法笔记交错排列
-type FeaturedEntry = { kind: 'case' | 'note'; item: CaseItem | NoteItem };
 const featuredCases = getFeaturedCases();
-const featuredNotes = getAllNotes().filter((n) => n.featured);
-const featured: FeaturedEntry[] = [];
-let ci = 0, ni = 0;
-const pattern = ['case', 'case', 'note', 'case', 'case', 'note', 'case', 'note', 'case'];
-for (const kind of pattern) {
-  if (kind === 'case' && ci < featuredCases.length) featured.push({ kind: 'case', item: featuredCases[ci++] });
-  else if (kind === 'note' && ni < featuredNotes.length) featured.push({ kind: 'note', item: featuredNotes[ni++] });
-  else if (ci < featuredCases.length) featured.push({ kind: 'case', item: featuredCases[ci++] });
-  else if (ni < featuredNotes.length) featured.push({ kind: 'note', item: featuredNotes[ni++] });
+const allCases = getAllCases();
+const filmCount = allCases.filter((c) => c.evidence === 'film-attached').length;
+const heroCase = featuredCases.find((item) => item.media.some((m) => m.poster || m.kind === 'image'));
+
+function coverOf(item: CaseItem) {
+  const poster = item.media.find((m) => m.role === 'result' && m.kind === 'video')?.poster;
+  const image = item.media.find((m) => m.kind === 'image' && m.role === 'result')
+    ?? item.media.find((m) => m.kind === 'image' && m.role === 'example')
+    ?? item.media.find((m) => m.kind === 'image' && m.role === 'reference');
+  return poster ?? image?.url ?? '';
 }
-const filmCount = getAllCases().filter((c) => c.evidence === 'film-attached').length;
-const notes = getListedNotes();
-const heroPhotoCase = featured.find((e) => e.kind === 'case' && e.item.media.some((m) => m.poster))?.item
-  ?? featured.find((e) => e.kind === 'case' && e.item.media.length > 0)?.item;
-const heroPhotoItem = heroPhotoCase
-  ? (heroPhotoCase.media.find((m) => m.poster) ?? heroPhotoCase.media[0])
-  : null;
 ---
 <SiteLayout title="AI 提示词档案馆 · 图像与视频提示词案例" activeNav="home">
   <section class="hero">
     <div class="container">
-      <div>
-        <p class="hero-kicker">The Prompt Archive</p>
-        <h1>图像与视频提示词，<br /><span class="hl">原文可复制</span>。</h1>
-        <p class="hero-sub">
-          按图像与视频分类，支持搜索与复制。附有实测成片的案例，卡片标注<span class="keep-together">「附实测成片」</span>。
-        </p>
+      <div class="hero-copy">
+        <h1>先看画面，<br />再复制提示词。</h1>
         <form class="hero-search" action={`${import.meta.env.PUBLIC_SITE_BASE_PATH ?? ''}/cases/`} method="get" role="search">
           <label class="hero-search-field">
             <Icon name="search" size={16} />
@@ -45,31 +32,24 @@ const heroPhotoItem = heroPhotoCase
           </label>
           <button class="btn hero-search-submit" type="submit">搜索</button>
         </form>
-        <ScenarioChips />
+        <nav class="hero-ways" aria-label="进入档案">
+          <a href="/images/">图像案例</a>
+          <a href="/videos/">视频案例</a>
+          <span>{allCases.length} 条案例</span>
+          <span>{filmCount} 条附实测成片</span>
+        </nav>
         <RecentCopies />
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="/cases/">浏览案例 <span class="arrow">&gt;</span></a>
-          <a class="btn btn-ghost" href="/notes/">方法笔记</a>
-        </div>
       </div>
-      <div class="hero-collage" aria-hidden="true">
-        {heroPhotoCase && heroPhotoItem && (
-          <figure class="hero-photo" style="margin:0">
-            <img src={heroPhotoItem.poster ?? heroPhotoItem.url} alt="" loading="eager" />
-            <figcaption class="photo-cap">
-              <span>{heroPhotoCase.title}</span>
-              <span>{heroPhotoCase.archiveNo}</span>
-            </figcaption>
-          </figure>
-        )}
-        <div class="hero-card">
-          <h3>馆藏速览</h3>
-          <div class="hero-card-row"><span>案例总数</span><b>{getAllCases().length}</b></div>
-          <div class="hero-card-row"><span>附实测成片</span><b>{filmCount}</b></div>
-          <div class="hero-card-row"><span>方法笔记</span><b>{notes.length}</b></div>
-          <div class="hero-card-row"><span>提示词逐字核对</span><b>✓</b></div>
-        </div>
-      </div>
+      {heroCase && (
+        <a class="case-card hero-frame" href={`/cases/${heroCase.slug}/`} aria-label={heroCase.title}>
+          <div class="card-media" aria-hidden="true">
+            <div class="photo">
+              <img src={coverOf(heroCase)} alt="" loading="eager" />
+            </div>
+          </div>
+          <div class="card-holes" aria-hidden="true"></div>
+        </a>
+      )}
     </div>
   </section>
 
@@ -77,13 +57,11 @@ const heroPhotoItem = heroPhotoCase
     <div class="container">
       <div class="section-head">
         <h2 id="featured-heading">精选案例</h2>
-        <span class="head-note">视频、图像与方法笔记混合精选，媒体身份在卡片上标注</span>
         <a class="more" href="/cases/">全部案例 →</a>
       </div>
+      <ScenarioChips plain limit={6} />
       <div class="grid-cases grid-featured" data-masonry>
-        {featured.map((entry) => entry.kind === 'case'
-          ? <CaseCard item={entry.item as CaseItem} eager={true} />
-          : <NotePreview note={entry.item as NoteItem} />)}
+        {featuredCases.map((item) => <CaseCard item={item} eager={true} />)}
       </div>
     </div>
   </section>

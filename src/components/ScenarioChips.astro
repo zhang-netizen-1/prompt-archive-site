@@ -1,11 +1,11 @@
 ---
 import { getAllCases } from '../lib/catalog';
 import { scenarioChips } from '../lib/catalog-display.mjs';
-interface Props { filter?: boolean }
-const { filter = false } = Astro.props;
-const chips = scenarioChips(getAllCases());
+interface Props { filter?: boolean; plain?: boolean; limit?: number }
+const { filter = false, plain = false, limit } = Astro.props;
+const chips = scenarioChips(getAllCases()).slice(0, limit);
 ---
-<div class="scenario-chips" role="group" aria-label="按场景找提示词">
+<div class:list={['scenario-chips', { 'is-plain': plain }]} role="group" aria-label="按场景找提示词">
   {filter && <button class="scenario-chip" type="button" data-scenario-topic="" aria-pressed="true">全部</button>}
   {chips.map(({ topic, count }) => filter
     ? <button class="scenario-chip" type="button" data-scenario-topic={topic} aria-pressed="false">{topic} <span>{count}</span></button>

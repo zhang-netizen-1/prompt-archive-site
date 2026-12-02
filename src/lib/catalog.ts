@@ -1,9 +1,7 @@
 // 站点数据层：读取导出的结构化数据，提供查询与展示映射。
 import casesJson from '../generated/cases.json';
-import notesJson from '../generated/notes.json';
 import collectionsJson from '../generated/collections.json';
-import { listedNotes } from './catalog-display.mjs';
-export { evidenceLabel, getFilterOptions, listedNoteCategories } from './catalog-display.mjs';
+export { evidenceLabel, getFilterOptions } from './catalog-display.mjs';
 
 export type Medium = 'image' | 'video';
 
@@ -51,26 +49,6 @@ export interface CaseItem {
   searchText: string;
 }
 
-export interface NoteTocEntry {
-  depth: number;
-  text: string;
-  slug: string;
-}
-
-export interface NoteItem {
-  slug: string;
-  title: string;
-  summary: string;
-  category: string;
-  medium: Medium | 'mixed';
-  sourceDisplay: string;
-  approvedForPublic: boolean;
-  featured: boolean;
-  toc: NoteTocEntry[];
-  searchText: string;
-  relatedCases: string[];
-}
-
 export interface CollectionItem {
   slug: string;
   title: string;
@@ -81,7 +59,6 @@ export interface CollectionItem {
 }
 
 const caseData = casesJson as { mode: string; cases: CaseItem[] };
-const noteData = notesJson as { mode: string; notes: NoteItem[] };
 const collectionData = collectionsJson as { mode: string; collections: CollectionItem[] };
 
 export const siteMode = caseData.mode;
@@ -96,18 +73,6 @@ export function getCase(slug: string): CaseItem | undefined {
 
 export function getCasesByMedium(medium: Medium): CaseItem[] {
   return caseData.cases.filter((c) => c.medium === medium);
-}
-
-export function getAllNotes(): NoteItem[] {
-  return noteData.notes;
-}
-
-export function getListedNotes(): NoteItem[] {
-  return listedNotes(noteData.notes);
-}
-
-export function getNote(slug: string): NoteItem | undefined {
-  return noteData.notes.find((n) => n.slug === slug);
 }
 
 export function getAllCollections(): CollectionItem[] {
