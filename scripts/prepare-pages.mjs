@@ -8,7 +8,7 @@ const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 const basePath = '/prompt-archive-site';
 
 export function prefixHtmlUrls(html, base = basePath) {
-  return html.replace(/\b(href|src|poster)=(["'])\/(?!\/)([^"']*)\2/g, (match, attr, quote, rest) => {
+  return html.replace(/\b(href|src|poster|action)=(["'])\/(?!\/)([^"']*)\2/g, (match, attr, quote, rest) => {
     if (rest === base.slice(1) || rest.startsWith(`${base.slice(1)}/`)) return match;
     return `${attr}=${quote}${base}/${rest}${quote}`;
   });

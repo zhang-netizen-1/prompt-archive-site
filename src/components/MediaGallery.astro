@@ -47,8 +47,11 @@ const noMediaText = medium === 'video' ? '暂无成片' : '暂无结果图';
 
 {!hasMedia && (
   <div class="no-media-note">
-    <strong>{noMediaText}</strong>
-    本案例暂无{medium === 'video' ? '实测成片' : '生成结果图'}，提示词与来源说明仍可阅读、复制。
+    <div class="no-media-copy">
+      <strong>{noMediaText}</strong>
+      <p>这条案例暂未附{medium === 'video' ? '成片' : '结果图'}，可直接复制下方完整提示词自行生成。</p>
+    </div>
+    <a href="#prompt">直达提示词 →</a>
   </div>
 )}
 
@@ -60,28 +63,32 @@ const noMediaText = medium === 'video' ? '暂无成片' : '暂无结果图';
     aria-labelledby={`tab-${p.id}`}
     data-panel-body={p.id}
   >
-    <span class="media-role-label">
-      <Icon name={p.items[0].kind === 'video' ? 'film' : 'image'} size={14} />
-      {p.roleLabel}
-    </span>
     <div class={p.items.length > 1 && p.items.every((m) => m.kind === 'image') ? 'ref-grid' : ''}>
-      {p.items.map((m, j) => (
-        <figure class="media-figure">
-          <div class="media-frame">
-            {m.kind === 'video' ? (
-              <video controls preload="metadata" src={m.url} poster={m.poster ?? undefined} aria-label={`${title} ${m.label}`}></video>
-            ) : (
-              <img
-                src={m.url}
-                alt={`${title} ${m.label}`}
-                loading={i === 0 && j < 2 ? 'eager' : 'lazy'}
-                data-lightbox-trigger
-              />
-            )}
-          </div>
-          <figcaption class="media-caption">{m.label && m.label !== mediaRoleLabel(m) ? `${m.label} · ${mediaRoleLabel(m)}` : mediaRoleLabel(m)}</figcaption>
-        </figure>
-      ))}
+      {p.items.map((m, j) => {
+        const roleText = mediaRoleLabel(m);
+        const caption = !m.label || m.label === roleText
+          ? roleText
+          : m.label.includes(roleText)
+            ? m.label
+            : `${m.label} · ${roleText}`;
+        return (
+          <figure class="media-figure">
+            <div class:list={['media-frame', { 'is-video': m.kind === 'video' }]}>
+              {m.kind === 'video' ? (
+                <video controls preload="metadata" src={m.url} poster={m.poster ?? undefined} aria-label={`${title} ${m.label}`}></video>
+              ) : (
+                <img
+                  src={m.url}
+                  alt={`${title} ${m.label}`}
+                  loading={i === 0 && j < 2 ? 'eager' : 'lazy'}
+                  data-lightbox-trigger
+                />
+              )}
+            </div>
+            <figcaption class="media-caption">{caption}</figcaption>
+          </figure>
+        );
+      })}
     </div>
   </div>
 ))}
@@ -116,6 +123,9 @@ const noMediaText = medium === 'video' ? '暂无成片' : '暂无结果图';
       });
     });
     dialog?.querySelector('[data-lightbox-close]')?.addEventListener('click', () => dialog.close());
+    dialog?.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
   }
   document.querySelectorAll<HTMLElement>('[data-gallery]').forEach(initMediaGallery);
 </script>

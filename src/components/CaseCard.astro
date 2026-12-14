@@ -1,12 +1,14 @@
 ---
 import Icon from './Icon.astro';
 import { evidenceLabel, type CaseItem } from '../lib/catalog';
+import { promptExcerpt } from '../lib/catalog-display.mjs';
 
 interface Props {
   item: CaseItem;
   eager?: boolean;
+  search?: boolean;
 }
-const { item, eager = false } = Astro.props;
+const { item, eager = false, search = false } = Astro.props;
 const status = evidenceLabel(item);
 
 const resultMedia = item.media.find((m) => m.role === 'result' && m.kind === 'video');
@@ -15,21 +17,39 @@ const coverImage = item.media.find((m) => m.kind === 'image' && m.role === 'resu
   ?? item.media.find((m) => m.kind === 'image' && m.role === 'example')
   ?? item.media.find((m) => m.kind === 'image' && m.role === 'reference');
 const hasVisual = Boolean(poster || coverImage);
+const displayTags = [...new Set([item.topic, ...item.tags].filter(Boolean))].slice(0, 3);
 
-// 右上角荧光笔角标：短身份词；完整状态词在下方 meta 行
-const badge = resultMedia
-  ? { text: '实测成片', ok: true, icon: 'play' as const }
-  : coverImage?.role === 'example'
-    ? { text: '示例图', ok: false, icon: 'image' as const }
-    : coverImage?.role === 'reference'
-      ? { text: '参考图', ok: false, icon: 'image' as const }
+// 唯一语义状态章：实测成片/附结果图用荧光黄(ok)；示例/参考/作者称已测试用暖陶土纸章(stamp)；无媒体用灰线(mute)
+const pillClass = status.tone === 'ok'
+  ? 'status-pill ok'
+  : status.tone === 'copper'
+    ? 'status-pill stamp'
+    : 'status-pill mute';
+const pillIcon = resultMedia
+  ? ('play' as const)
+  : status.tone === 'ok'
+    ? ('check' as const)
+    : coverImage
+      ? ('image' as const)
       : null;
 ---
-<a class="case-card" href={`/cases/${item.slug}/`}
+<a class:list={['case-card', { 'search-card': search }]} href={`/cases/${item.slug}/`}
   data-medium={item.medium}
   data-topic={item.topic}
   data-evidence={item.evidence}
-  data-search={[item.title, item.topic, item.summary, item.tags.join(' ')].join(' ').toLowerCase()}>
+  data-search={item.searchText}>
+  <div class="card-head">
+    <span class="card-id">
+      <strong>{item.archiveNo}</strong>
+      <span class="card-id-dot" aria-hidden="true">/</span>
+      <span>{item.medium === 'video' ? '视频' : '图像'}</span>
+    </span>
+    <span class={pillClass}>
+      {pillIcon && <Icon name={pillIcon} size={12} />}
+      {status.text}
+    </span>
+  </div>
+
   <div class="card-media">
     <div class="photo">
       {poster && (
@@ -41,33 +61,28 @@ const badge = resultMedia
           : `${item.title} ${coverImage.role === 'reference' ? '输入参考图' : '结果图'}`}
           loading={eager ? 'eager' : 'lazy'} />
       )}
+      {resultMedia && (
+        <span class="card-play-pip" aria-hidden="true">
+          <Icon name="play" size={14} />
+        </span>
+      )}
       {!hasVisual && (
         <div class="media-cover">
-          <span class="cover-kind">{item.medium === 'video' ? 'VIDEO PROMPT' : 'IMAGE PROMPT'}</span>
-          <span class="cover-title">{item.title}</span>
-          <span class="cover-note">{item.medium === 'video' ? '暂无成片 · 提示词可复制' : '暂无结果图 · 提示词可复制'}</span>
+          <div class="media-cover-top">
+            <span class="cover-kind">{item.medium === 'video' ? 'VIDEO PROMPT' : 'IMAGE PROMPT'}</span>
+            <span class="cover-note">原文可复制</span>
+          </div>
+          <span class="cover-excerpt">{promptExcerpt(item)}</span>
         </div>
       )}
     </div>
-    {badge && (
-      <span class={`card-badge${badge.ok ? '' : ' mute'}`}>
-        <Icon name={badge.icon} size={12} />
-        {badge.text}
-      </span>
-    )}
   </div>
-  <div class="card-holes" aria-hidden="true"></div>
+
   <div class="card-body">
-    <div class="card-meta">
-      <span>{item.archiveNo}</span>
-      <span>{item.medium === 'video' ? '视频' : '图像'}</span>
-      <span class={`status ${status.tone === 'ok' ? 'ok' : status.tone === 'copper' ? 'warn' : ''}`}>{status.text}</span>
-    </div>
-    <h3 class="card-title">{item.title}</h3>
+    <h3 class="card-title" title={item.title}>{item.title}</h3>
     <p class="card-summary">{item.summary}</p>
     <div class="card-tags">
-      <span class="tag">{item.topic}</span>
-      {item.tags.slice(0, 2).map((t) => <span class="tag">{t}</span>)}
+      {displayTags.map((t) => <span class="tag">{t}</span>)}
     </div>
   </div>
 </a>

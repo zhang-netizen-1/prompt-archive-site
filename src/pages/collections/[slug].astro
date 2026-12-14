@@ -16,11 +16,21 @@ interface Props {
 const { collection } = Astro.props;
 if (!collection) return Astro.redirect('/404');
 const cases = collection.caseSlugs.map((s) => getCase(s)).filter((c) => c != null);
+const primaryMedium = cases[0]?.medium === 'video' ? 'videos' : 'images';
+const parentHref = primaryMedium === 'videos' ? '/videos/' : '/images/';
+const parentLabel = primaryMedium === 'videos' ? '视频案例' : '图像案例';
 ---
-<SiteLayout title={`${collection.title} · 合集`} description={collection.description} darkHero>
+<SiteLayout title={`${collection.title} · 专题合集`} description={collection.description} activeNav={primaryMedium}>
   <section class="collection-hero">
     <div class="container">
-      <p class="collection-source">合集 · {collection.sourceDisplay}</p>
+      <nav class="breadcrumbs" aria-label="面包屑">
+        <a href="/">首页</a>
+        <span aria-hidden="true">/</span>
+        <a href={parentHref}>{parentLabel}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{collection.title}</span>
+      </nav>
+      <p class="collection-source">专题合集 · 共 {cases.length} 个案例</p>
       <h1>{collection.title}</h1>
       <p>{collection.description}</p>
     </div>
@@ -28,8 +38,10 @@ const cases = collection.caseSlugs.map((s) => getCase(s)).filter((c) => c != nul
   <section class="section">
     <div class="container">
       <div class="section-head">
-        <h2>本合集案例（{cases.length}）</h2>
-        <span style="font-size:14px;color:var(--text-2)">每个案例都有独立页面，可从下方直接进入</span>
+        <div class="section-head-left">
+          <h2>本合集案例（{cases.length}）</h2>
+          <span class="head-note">每个案例都有独立页面，可从下方直接进入</span>
+        </div>
       </div>
       <div class="grid-cases" data-masonry>
         {cases.map((item) => item && <CaseCard item={item} />)}

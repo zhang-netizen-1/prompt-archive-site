@@ -1,36 +1,52 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import { getAllNotes } from '../../lib/catalog';
+import { getListedNotes, listedNoteCategories } from '../../lib/catalog';
 
-const notes = getAllNotes();
-const categories = ['模板', '变量库', '方法', '规则'];
+const notes = getListedNotes();
+const categories = listedNoteCategories;
+const cleanSummary = (s: string) => s.replace(/按\s*Wiki《库定义规范》原文收录，网站不改动取值。?/g, '按统一库定义规范整理收录，取值完整可直接组合使用。');
 const grouped = categories
   .map((cat) => ({ cat, items: notes.filter((n) => n.category === cat) }))
   .filter((g) => g.items.length > 0);
 ---
 <SiteLayout title="方法笔记 · AI 提示词档案馆" activeNav="notes">
   <div class="container">
-    <section class="case-header" style="padding-bottom:0">
-      <h1 style="font-size:36px">方法笔记</h1>
+    <section class="case-header case-header-tight">
+      <h1 class="page-title">方法笔记</h1>
       <p class="case-summary">
-        提示词结构、模板与变量库：来自 Wiki 原文的转换预览。带占位符的骨架与取值集合归入这里，不冒充实测案例。
+        系统整理的提示词结构、分镜模板与变量库。带占位符的骨架与取值集合归入这里，与独立案例清晰区分。
       </p>
+      <nav class="note-category-nav" aria-label="按分类跳转">
+        {grouped.map((group) => (
+          <a class="note-category-pill" href={`#cat-${group.cat}`}>
+            {group.cat} <span>{group.items.length}</span>
+          </a>
+        ))}
+      </nav>
     </section>
+
     {grouped.map((group) => (
       <section class="section" aria-labelledby={`cat-${group.cat}`}>
         <div class="section-head">
-          <h2 id={`cat-${group.cat}`}>{group.cat}（{group.items.length}）</h2>
+          <div class="section-head-left">
+            <h2 id={`cat-${group.cat}`}>{group.cat}</h2>
+            <span class="head-note">{group.items.length} 篇笔记</span>
+          </div>
         </div>
         <div class="note-list-grid">
-          {group.items.map((note) => (
-            <a class="note-list-card" href={`/notes/${note.slug}/`}>
-              <span style="font-family:var(--font-mono);font-size:12px;letter-spacing:0.12em;color:var(--text-2)">
-                {note.medium === 'image' ? '图像' : note.medium === 'video' ? '视频' : '共用'}
-              </span>
-              <h2>{note.title}</h2>
-              <p>{note.summary}</p>
-            </a>
-          ))}
+          {group.items.map((note) => {
+            const tocHint = note.toc.slice(0, 4).map((t) => t.text).join(' / ');
+            return (
+              <a class="note-list-card" href={`/notes/${note.slug}/`}>
+                <span class="note-medium">
+                  {note.medium === 'image' ? '图像' : note.medium === 'video' ? '视频' : '共用'}
+                </span>
+                <h3>{note.title}</h3>
+                <p>{cleanSummary(note.summary)}</p>
+                {tocHint && <span class="note-toc-hint">{tocHint}</span>}
+              </a>
+            );
+          })}
         </div>
       </section>
     ))}

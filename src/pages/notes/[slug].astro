@@ -3,7 +3,7 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
 import Icon from '../../components/Icon.astro';
 import CaseCard from '../../components/CaseCard.astro';
 import { getCollection, render } from 'astro:content';
-import { getAllNotes, getNote, getCase, type NoteItem } from '../../lib/catalog';
+import { getAllNotes, getCase, type NoteItem } from '../../lib/catalog';
 
 export async function getStaticPaths() {
   const notes = getAllNotes();
@@ -22,6 +22,7 @@ const entry = (await getCollection('notes')).find((e) => e.id === note.slug)!;
 const { Content } = await render(entry);
 
 const relatedCases = note.relatedCases.map((s) => getCase(s)).filter((c) => c != null);
+const displaySummary = note.summary.replace(/按\s*Wiki《库定义规范》原文收录，网站不改动取值。?/g, '按统一库定义规范整理收录，取值完整可直接组合使用。');
 const listHref = note.medium === 'image' ? '/images/' : note.medium === 'video' ? '/videos/' : '/cases/';
 const listLabel = note.medium === 'image' ? '图像案例' : note.medium === 'video' ? '视频案例' : '全部案例';
 ---
@@ -35,18 +36,17 @@ const listLabel = note.medium === 'image' ? '图像案例' : note.medium === 'vi
         <span aria-hidden="true">/</span>
         <span aria-current="page">{note.title}</span>
       </nav>
-      <h1 style="font-size:32px">{note.title}</h1>
+      <h1>{note.title}</h1>
       <p class="note-meta">
         <span class="medium-chip">{note.category}</span>
         <span>{note.medium === 'image' ? '图像' : note.medium === 'video' ? '视频' : '图像＋视频共用'}</span>
-        <span>源资料：{note.sourceDisplay}</span>
       </p>
-      {note.summary && <p class="note-summary">{note.summary}</p>}
+      {displaySummary && <p class="note-summary">{displaySummary}</p>}
     </div>
     <div class="note-layout">
       <aside class="note-toc" aria-label="目录">
         <p class="toc-title">目录</p>
-        {note.toc.length === 0 && <p style="font-size:13px;color:var(--text-2);margin:0">本笔记无二级标题</p>}
+        {note.toc.length === 0 && <p class="toc-empty">本笔记无二级标题</p>}
         {note.toc.map((t) => (
           <a href={`#${t.slug}`} class={t.depth === 3 ? 'depth-3' : undefined}>{t.text}</a>
         ))}
@@ -58,13 +58,13 @@ const listLabel = note.medium === 'image' ? '图像案例' : note.medium === 'vi
 
         {relatedCases.length > 0 && (
           <section class="note-related" aria-label="关联案例">
-            <h2 class="section-title" style="font-size:20px">
+            <h2 class="section-title">
               <Icon name="link" size={18} /> 应用这些写法的案例
             </h2>
-            <div class="grid-cases" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-top:16px">
+            <div class="note-related-grid">
               {relatedCases.map((c) => c && <CaseCard item={c} />)}
             </div>
-            <p style="font-size:14px;margin-top:12px">
+            <p class="note-related-more">
               <a href={listHref}>浏览{listLabel} →</a>
             </p>
           </section>
@@ -141,11 +141,3 @@ const listLabel = note.medium === 'image' ? '图像案例' : note.medium === 'vi
   }
   enhanceCodePanels();
 </script>
-
-<style>
-  .note-header {
-    max-width: calc(var(--note-width) + 280px);
-    margin: 0 auto;
-    padding: 40px 24px 0;
-  }
-</style>
