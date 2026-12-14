@@ -31,8 +31,8 @@ const { topics, evidenceOptions, topicParam = '' } = Astro.props;
   <span class="result-count" data-result-count aria-live="polite"></span>
 </div>
 <div data-empty-state hidden class="empty-state">
-  <p style="margin:0 0 var(--sp-4)"><strong style="color:var(--chalk)">没有匹配的案例</strong></p>
-  <p style="margin:0;font-size:var(--fs-14)">当前主题与媒体状态下没有案例，试试清除筛选。</p>
+  <p class="empty-title"><strong>没有匹配的案例</strong></p>
+  <p class="empty-hint">当前主题与媒体状态下没有案例，试试清除筛选。</p>
   <button class="btn btn-ghost" type="button" data-filter-reset>清除筛选</button>
 </div>
 

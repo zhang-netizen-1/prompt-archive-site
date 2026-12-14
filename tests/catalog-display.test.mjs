@@ -6,21 +6,6 @@ import * as display from '../src/lib/catalog-display.mjs';
 const catalog = JSON.parse(fs.readFileSync(new URL('../content/catalog.json', import.meta.url)));
 const media = (role, kind) => ({ role, kind, url: '/media/existing.png' });
 
-test('状态徽标使用统一词汇，实测附件共用附实测前缀', () => {
-  const expected = {
-    'film-attached': '附实测成片',
-    'result-attached': '附实测结果图',
-    'source-example': '源资料示例',
-    'author-tested': '作者称已测',
-    'no-record': '仅提示词',
-    'reference-only': '仅提示词',
-  };
-  for (const [evidence, label] of Object.entries(expected)) {
-    assert.equal(display.evidenceLabel({ evidence }).text, label);
-    assert.equal(display.getFilterOptions([{ evidence }], 'evidence')[0].label, label);
-  }
-});
-
 test('附件状态须有对应角色和类型；作者声明保持原样', () => {
   for (const evidence of ['source-example', 'result-attached', 'film-attached', 'reference-only']) {
     assert.equal(display.deriveEvidence({ evidence, medium: 'image', media: [] }), 'no-record');
@@ -46,11 +31,11 @@ test('现有五条无图案例与筛选选项一致，筛选项均有匹配内�
     for (const field of ['evidence', 'topic', 'medium']) {
       const options = display.getFilterOptions(list, field);
       assert.equal(new Set(options.map(o => o.value)).size, options.length);
-      for (const option of options) assert.ok(list.some(c => (field === 'evidence' ? display.evidenceKey(c[field]) : c[field]) === option.value));
+      for (const option of options) assert.ok(list.some(c => c[field] === option.value));
     }
   }
   assert.ok(!display.getFilterOptions(images, 'evidence').some(o => o.value === 'result-attached'));
-  assert.equal(display.getFilterOptions(images, 'evidence').find(o => o.value === 'no-record').label, '仅提示词');
+  assert.equal(display.getFilterOptions(images, 'evidence').find(o => o.value === 'no-record').label, '暂无结果图');
   assert.deepEqual(display.getFilterOptions([], 'topic'), []);
 });
 

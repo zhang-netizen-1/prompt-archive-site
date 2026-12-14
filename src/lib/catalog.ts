@@ -144,17 +144,17 @@ export function getCaseNeighbors(item: CaseItem): { prev?: CaseItem; next?: Case
 export function evidenceStatement(item: CaseItem): { text: string; tone: 'ok' | 'warn' } {
   switch (item.evidence) {
     case 'film-attached':
-      return { text: '附实测成片：可在本页播放核对。', tone: 'ok' };
+      return { text: '附实测成片，可在本页播放核对。', tone: 'ok' };
     case 'author-tested':
-      return { text: `作者称已测：本站未复测，未附${item.medium === 'video' ? '成片' : '结果图'}。`, tone: 'warn' };
+      return { text: `作者称已测试；本站未复测，未附${item.medium === 'video' ? '成片' : '结果图'}。`, tone: 'warn' };
     case 'source-example':
-      return { text: '源资料示例：示例视频/示例图来自源资料，本站未复现，不作为生成结果展示。', tone: 'warn' };
+      return { text: '源资料附示例视频/示例图；本站未复现，不作为生成结果展示。', tone: 'warn' };
     case 'result-attached':
-      return { text: '附实测结果图：已与提示词对应核对。', tone: 'ok' };
+      return { text: '附结果图，已与提示词对应核对。', tone: 'ok' };
     case 'reference-only':
-      return { text: '仅提示词：只有输入参考图，未附生成结果。', tone: 'warn' };
+      return { text: '仅有输入参考图，未附生成结果。', tone: 'warn' };
     default:
-      return { text: '仅提示词：源文未见实测记录。', tone: 'warn' };
+      return { text: item.medium === 'video' ? '暂无成片，源文未见实测记录。' : '暂无结果图，源文未见实测记录。', tone: 'warn' };
   }
 }
 

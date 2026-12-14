@@ -1,11 +1,8 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import CaseCard from '../components/CaseCard.astro';
-import ScenarioChips from '../components/ScenarioChips.astro';
-import RecentCopies from '../components/RecentCopies.astro';
-import Icon from '../components/Icon.astro';
 import NotePreview from '../components/NotePreview.astro';
-import { getFeaturedCases, getAllNotes, getListedNotes, getAllCases } from '../lib/catalog';
+import { getFeaturedCases, getAllNotes, getListedNotes, getAllCases, getCasesByMedium } from '../lib/catalog';
 import type { CaseItem, NoteItem } from '../lib/catalog';
 
 // 混合精选：视频案例、图像案例与方法笔记交错排列
@@ -14,15 +11,19 @@ const featuredCases = getFeaturedCases();
 const featuredNotes = getAllNotes().filter((n) => n.featured);
 const featured: FeaturedEntry[] = [];
 let ci = 0, ni = 0;
-const pattern = ['case', 'case', 'note', 'case', 'case', 'note', 'case', 'note', 'case'];
+const pattern = ['case', 'case', 'note', 'case', 'note', 'case', 'note', 'case', 'case'];
 for (const kind of pattern) {
   if (kind === 'case' && ci < featuredCases.length) featured.push({ kind: 'case', item: featuredCases[ci++] });
   else if (kind === 'note' && ni < featuredNotes.length) featured.push({ kind: 'note', item: featuredNotes[ni++] });
   else if (ci < featuredCases.length) featured.push({ kind: 'case', item: featuredCases[ci++] });
   else if (ni < featuredNotes.length) featured.push({ kind: 'note', item: featuredNotes[ni++] });
 }
-const filmCount = getAllCases().filter((c) => c.evidence === 'film-attached').length;
+const allCases = getAllCases();
+const imageCount = getCasesByMedium('image').length;
+const videoCount = getCasesByMedium('video').length;
+const filmCount = allCases.filter((c) => c.evidence === 'film-attached').length;
 const notes = getListedNotes();
+
 const heroPhotoCase = featured.find((e) => e.kind === 'case' && e.item.media.some((m) => m.poster))?.item
   ?? featured.find((e) => e.kind === 'case' && e.item.media.length > 0)?.item;
 const heroPhotoItem = heroPhotoCase
@@ -38,33 +39,25 @@ const heroPhotoItem = heroPhotoCase
         <p class="hero-sub">
           按图像与视频分类，支持搜索与复制。附有实测成片的案例，卡片标注<span class="keep-together">「附实测成片」</span>。
         </p>
-        <form class="hero-search" action={`${import.meta.env.PUBLIC_SITE_BASE_PATH ?? ''}/cases/`} method="get" role="search">
-          <label class="hero-search-field">
-            <Icon name="search" size={16} />
-            <input type="search" name="q" placeholder="输入关键词找提示词" aria-label="搜索案例" />
-          </label>
-          <button class="btn hero-search-submit" type="submit">搜索</button>
-        </form>
-        <ScenarioChips />
-        <RecentCopies />
         <div class="hero-actions">
-          <a class="btn btn-primary" href="/cases/">浏览案例 <span class="arrow">&gt;</span></a>
+          <a class="btn btn-primary" href="/cases/">浏览全部案例 <span class="arrow">→</span></a>
           <a class="btn btn-ghost" href="/notes/">方法笔记</a>
         </div>
       </div>
-      <div class="hero-collage" aria-hidden="true">
+      <div class="hero-collage">
         {heroPhotoCase && heroPhotoItem && (
-          <figure class="hero-photo" style="margin:0">
-            <img src={heroPhotoItem.poster ?? heroPhotoItem.url} alt="" loading="eager" />
-            <figcaption class="photo-cap">
+          <a class="hero-photo" href={`/cases/${heroPhotoCase.slug}/`} aria-label={`查看代表案例：${heroPhotoCase.title}`}>
+            <img src={heroPhotoItem.poster ?? heroPhotoItem.url} alt={`${heroPhotoCase.title} 代表画面`} loading="eager" />
+            <div class="photo-cap">
+              <span class="photo-cap-no">{heroPhotoCase.archiveNo}</span>
+              <span aria-hidden="true">·</span>
               <span>{heroPhotoCase.title}</span>
-              <span>{heroPhotoCase.archiveNo}</span>
-            </figcaption>
-          </figure>
+            </div>
+          </a>
         )}
-        <div class="hero-card">
+        <div class="hero-card" aria-label="馆藏统计">
           <h3>馆藏速览</h3>
-          <div class="hero-card-row"><span>案例总数</span><b>{getAllCases().length}</b></div>
+          <div class="hero-card-row"><span>案例总数</span><b>{allCases.length}</b></div>
           <div class="hero-card-row"><span>附实测成片</span><b>{filmCount}</b></div>
           <div class="hero-card-row"><span>方法笔记</span><b>{notes.length}</b></div>
           <div class="hero-card-row"><span>提示词逐字核对</span><b>✓</b></div>
@@ -76,8 +69,10 @@ const heroPhotoItem = heroPhotoCase
   <section class="section" aria-labelledby="featured-heading">
     <div class="container">
       <div class="section-head">
-        <h2 id="featured-heading">精选案例</h2>
-        <span class="head-note">视频、图像与方法笔记混合精选，媒体身份在卡片上标注</span>
+        <div class="section-head-left">
+          <h2 id="featured-heading">精选案例</h2>
+          <span class="head-note">视频、图像与方法笔记混合精选，媒体身份在卡片眉栏标注</span>
+        </div>
         <a class="more" href="/cases/">全部案例 →</a>
       </div>
       <div class="grid-cases grid-featured" data-masonry>
@@ -88,5 +83,34 @@ const heroPhotoItem = heroPhotoCase
     </div>
   </section>
 
+  <section class="section" aria-labelledby="directory-heading">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head-left">
+          <h2 id="directory-heading">按分类查阅馆藏</h2>
+          <span class="head-note">每条案例保留完整提示词原文与媒体角色说明</span>
+        </div>
+      </div>
+      <div class="directory-grid">
+        <a class="directory-card" href="/images/">
+          <div class="directory-top"><span>01 · IMAGE</span><span>{imageCount} 条</span></div>
+          <h3>图像案例</h3>
+          <p>角色概念板、道具三视图、场景氛围与风格化静帧，先看示例再复制原文。</p>
+          <span class="directory-arrow">进入图像案例 →</span>
+        </a>
+        <a class="directory-card" href="/videos/">
+          <div class="directory-top"><span>02 · VIDEO</span><span>{videoCount} 条</span></div>
+          <h3>视频案例</h3>
+          <p>多镜叙事短片、运镜调度、微表情与变装工作流，区分实测成片与参考图。</p>
+          <span class="directory-arrow">进入视频案例 →</span>
+        </a>
+        <a class="directory-card" href="/notes/">
+          <div class="directory-top"><span>03 · NOTES</span><span>{notes.length} 篇</span></div>
+          <h3>方法笔记</h3>
+          <p>提示词总结构、分镜模板、镜头与表演变量库，完整长文配代码块速拷。</p>
+          <span class="directory-arrow">阅读方法笔记 →</span>
+        </a>
+      </div>
+    </div>
+  </section>
 </SiteLayout>
-

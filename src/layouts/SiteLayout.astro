@@ -29,6 +29,7 @@ const navItems = [
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <link rel="preload" href="/fonts/Huiwen-mincho.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{title}</title>
   </head>
@@ -41,19 +42,30 @@ const navItems = [
           <span class="brand-name">AI 提示词档案馆</span>
         </a>
         <nav class="site-nav" aria-label="主导航">
-          {navItems.map((item) => (
-            <a href={item.href} aria-current={activeNav === item.key ? 'page' : undefined}>
-              {item.label}
-              <span class="nav-no">{item.no}</span>
-            </a>
+          {navItems.map((item, idx) => (
+            <>
+              {idx > 0 && <span class="nav-sep" aria-hidden="true">/</span>}
+              <a href={item.href} aria-current={activeNav === item.key ? 'page' : undefined}>
+                <span class="nav-no">{item.no}</span>
+                <span>{item.label}</span>
+              </a>
+            </>
           ))}
         </nav>
         <div class="header-cta">
-          <a class="header-search-link" href="/cases/" aria-current={activeNav === 'cases' ? 'page' : undefined} aria-label="全站搜索案例">
-            <Icon name="search" size={15} />
-            <span>搜索</span>
-            <span class="nav-no">04</span>
-          </a>
+          <form class="header-search-form" action="/cases/" method="get" role="search" aria-label="全站搜索案例">
+            <button class="header-search-btn" type="submit" aria-label="搜索">
+              <Icon name="search" size={15} />
+            </button>
+            <input
+              type="search"
+              name="q"
+              placeholder="搜索案例…"
+              aria-label="搜索案例与提示词"
+              data-header-search
+            />
+            <kbd class="search-kbd" aria-hidden="true">/</kbd>
+          </form>
         </div>
       </div>
     </header>
@@ -68,7 +80,7 @@ const navItems = [
               <span class="brand-glyph">PA</span>
               <span class="brand-name">AI 提示词档案馆</span>
             </a>
-            <p class="footer-desc">可浏览、可检索、可复制的 AI 图像与视频提示词案例库。每个完整案例一个独立页面，提示词与 Wiki 原文逐字一致。</p>
+            <p class="footer-desc">可浏览、可检索、可复制的 AI 图像与视频提示词案例库。每个完整案例一个独立页面，提示词完整保留、可直接复制。</p>
           </div>
           <nav class="footer-col" aria-label="页脚导航">
             <p class="footer-label">浏览</p>
@@ -86,7 +98,7 @@ const navItems = [
           </div>
         </div>
         <div class="footer-bottom">
-          <p>「作者称已测」表示来源声明，本站未复测。</p>
+          <p>AI 提示词档案馆 · 图像与视频提示词案例库</p>
           <p>PA·ARCHIVE © 2026</p>
         </div>
       </div>
@@ -105,18 +117,11 @@ const navItems = [
     </style>
   </body>
   <script>
-    import { initCopyButtons } from '../client/copy';
-    import { initRecentCopies } from '../client/recent-copies';
-    initCopyButtons();
-    initRecentCopies();
-  </script>
-  <script>
     // 瀑布流：把 [data-masonry] 的卡片按行序轮转分配到 N 个列容器，
     // 列高取最高列，卡片完整呈现、不会被后续区块遮盖。
     const masonryOrder = new WeakMap<Element, Element[]>();
     function layoutMasonry() {
       document.querySelectorAll('[data-masonry]').forEach((grid) => {
-        // 缓存服务端行序；筛选和追加显示后仍按原顺序轮转分列。
         const cards = masonryOrder.get(grid) ?? Array.from(grid.children);
         masonryOrder.set(grid, cards);
         grid.querySelectorAll('.m-cols').forEach((w) => w.remove());
@@ -141,63 +146,22 @@ const navItems = [
     }
     window.refreshMasonry = layoutMasonry;
     layoutMasonry();
-    let rzTimer;
+    let rzTimer: ReturnType<typeof setTimeout> | undefined;
     window.addEventListener('resize', () => { clearTimeout(rzTimer); rzTimer = setTimeout(layoutMasonry, 150); });
-  </script>
-  <script>
-    // 卡片跟手倾斜：角度随指针相对卡片中心的位置连续变化；
-    // 仅鼠标（pointerType=mouse 且 fine pointer）；减弱动态时完全静止。
-    (() => {
-      const MAX_DEG = 4.5;          // 最大倾斜角
-      const PERSPECTIVE = 1100;
-      const CARD_SEL = '.case-card, .note-card, .note-list-card';
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-      let card = null;              // 当前作用中的卡片
-      let rect = null;
-      let returnTimer = 0;
-
-      const reducedChange = () => { if (reduced.matches) reset(); };
-      reduced.addEventListener?.('change', reducedChange);
-
-      function reset() {
-        if (!card) return;
-        const el = card;
-        el.classList.remove('tilt-active');
-        el.classList.add('tilt-return');   // 平滑过渡回 CSS 基础角
-        el.style.transform = '';
-        clearTimeout(returnTimer);
-        returnTimer = setTimeout(() => el.classList.remove('tilt-return'), 320);
-        card = null; rect = null;
+    // 快捷键 "/" 聚焦搜索框（若已在全站搜索页则优先聚焦页内主搜索框）
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const active = document.activeElement;
+      if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT' || (active as HTMLElement).isContentEditable)) {
+        return;
       }
-
-      document.addEventListener('pointermove', (e) => {
-        if (e.pointerType !== 'mouse' || !e.isPrimary || reduced.matches) return;
-        const target = e.target instanceof Element ? e.target.closest(CARD_SEL) : null;
-        if (target !== card) {
-          reset();
-          if (!target) return;
-          card = target;
-          rect = card.getBoundingClientRect();
-          card.classList.add('tilt-active');
-          card.classList.remove('tilt-return');
-        }
-        if (!card || !rect) return;
-        const px = (e.clientX - rect.left) / rect.width - 0.5;   // -0.5 ~ 0.5
-        const py = (e.clientY - rect.top) / rect.height - 0.5;
-        const ry = Math.max(-1, Math.min(1, px * 2)) * MAX_DEG;
-        const rxx = Math.max(-1, Math.min(1, py * 2)) * -MAX_DEG;
-        card.style.transform =
-          `perspective(${PERSPECTIVE}px) rotateX(${rxx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg) translateY(-3px)`;
-      }, { passive: true });
-
-      document.addEventListener('pointerleave', () => reset());
-      document.addEventListener('pointerdown', (e) => {
-        const target = e.target instanceof Element ? e.target.closest(CARD_SEL) : null;
-        if (target !== card) reset();
-      }, { passive: true });
-      window.addEventListener('blur', () => reset());
-      window.addEventListener('scroll', () => reset(), { passive: true });
-    })();
+      const target = document.querySelector<HTMLInputElement>('[data-search-input]')
+        ?? document.querySelector<HTMLInputElement>('[data-header-search]');
+      if (!target) return;
+      e.preventDefault();
+      target.focus();
+      target.select();
+    });
   </script>
 </html>

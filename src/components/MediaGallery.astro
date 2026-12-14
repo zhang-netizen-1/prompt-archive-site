@@ -23,6 +23,7 @@ pushPanel('reference', '输入参考图');
 pushPanel('example', '源资料示例图');
 
 const hasMedia = panels.length > 0;
+const noMediaText = medium === 'video' ? '暂无成片' : '暂无结果图';
 ---
 
 {hasMedia ? (
@@ -44,7 +45,15 @@ const hasMedia = panels.length > 0;
   </div>
 ) : null}
 
-{!hasMedia && <p class="no-media-note">这条案例只收录了提示词，没有附{medium === 'video' ? '成片' : '结果图'}。</p>}
+{!hasMedia && (
+  <div class="no-media-note">
+    <div class="no-media-copy">
+      <strong>{noMediaText}</strong>
+      <p>这条案例暂未附{medium === 'video' ? '成片' : '结果图'}，可直接复制下方完整提示词自行生成。</p>
+    </div>
+    <a href="#prompt">直达提示词 →</a>
+  </div>
+)}
 
 {panels.map((p, i) => (
   <div
@@ -54,38 +63,42 @@ const hasMedia = panels.length > 0;
     aria-labelledby={`tab-${p.id}`}
     data-panel-body={p.id}
   >
-    <span class="media-role-label">
-      <Icon name={p.items[0].kind === 'video' ? 'film' : 'image'} size={14} />
-      {p.roleLabel}
-    </span>
     <div class={p.items.length > 1 && p.items.every((m) => m.kind === 'image') ? 'ref-grid' : ''}>
-      {p.items.map((m, j) => (
-        <figure class="media-figure">
-          <div class="media-frame">
-            {m.kind === 'video' ? (
-              <video controls preload="metadata" src={m.url} poster={m.poster ?? undefined} aria-label={`${title} ${m.label}`}></video>
-            ) : (
-              <img
-                src={m.url}
-                alt={`${title} ${m.label}`}
-                loading={i === 0 && j < 2 ? 'eager' : 'lazy'}
-                data-lightbox-trigger
-              />
-            )}
-          </div>
-          <figcaption class="media-caption">{m.label && m.label !== mediaRoleLabel(m) ? `${m.label} · ${mediaRoleLabel(m)}` : mediaRoleLabel(m)}</figcaption>
-        </figure>
-      ))}
+      {p.items.map((m, j) => {
+        const roleText = mediaRoleLabel(m);
+        const caption = !m.label || m.label === roleText
+          ? roleText
+          : m.label.includes(roleText)
+            ? m.label
+            : `${m.label} · ${roleText}`;
+        return (
+          <figure class="media-figure">
+            <div class:list={['media-frame', { 'is-video': m.kind === 'video' }]}>
+              {m.kind === 'video' ? (
+                <video controls preload="metadata" src={m.url} poster={m.poster ?? undefined} aria-label={`${title} ${m.label}`}></video>
+              ) : (
+                <img
+                  src={m.url}
+                  alt={`${title} ${m.label}`}
+                  loading={i === 0 && j < 2 ? 'eager' : 'lazy'}
+                  data-lightbox-trigger
+                />
+              )}
+            </div>
+            <figcaption class="media-caption">{caption}</figcaption>
+          </figure>
+        );
+      })}
     </div>
   </div>
 ))}
 
-{hasMedia && <dialog class="lightbox" data-lightbox aria-label="查看大图">
+<dialog class="lightbox" data-lightbox aria-label="查看大图">
   <button class="lightbox-close" type="button" data-lightbox-close aria-label="关闭大图">
     <Icon name="close" size={20} />
   </button>
   <img data-lightbox-img alt="" />
-</dialog>}
+</dialog>
 
 <script>
   function initMediaGallery(root: HTMLElement) {
@@ -110,6 +123,9 @@ const hasMedia = panels.length > 0;
       });
     });
     dialog?.querySelector('[data-lightbox-close]')?.addEventListener('click', () => dialog.close());
+    dialog?.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
   }
   document.querySelectorAll<HTMLElement>('[data-gallery]').forEach(initMediaGallery);
 </script>

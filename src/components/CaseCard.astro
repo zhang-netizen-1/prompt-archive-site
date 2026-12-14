@@ -1,8 +1,7 @@
 ---
 import Icon from './Icon.astro';
-import { type CaseItem } from '../lib/catalog';
-import EvidenceBadge from './EvidenceBadge.astro';
-import { cardCopyPayload } from '../lib/catalog-display.mjs';
+import { evidenceLabel, type CaseItem } from '../lib/catalog';
+import { promptExcerpt } from '../lib/catalog-display.mjs';
 
 interface Props {
   item: CaseItem;
@@ -10,10 +9,7 @@ interface Props {
   search?: boolean;
 }
 const { item, eager = false, search = false } = Astro.props;
-const payload = cardCopyPayload(item);
-const payloadId = `card-prompt-${item.slug}`;
-const basePath = import.meta.env.PUBLIC_SITE_BASE_PATH ?? '';
-const detailHref = `${basePath}/cases/${item.slug}/`;
+const status = evidenceLabel(item);
 
 const resultMedia = item.media.find((m) => m.role === 'result' && m.kind === 'video');
 const poster = resultMedia?.poster ?? null;
@@ -21,13 +17,39 @@ const coverImage = item.media.find((m) => m.kind === 'image' && m.role === 'resu
   ?? item.media.find((m) => m.kind === 'image' && m.role === 'example')
   ?? item.media.find((m) => m.kind === 'image' && m.role === 'reference');
 const hasVisual = Boolean(poster || coverImage);
+const displayTags = [...new Set([item.topic, ...item.tags].filter(Boolean))].slice(0, 3);
 
+// 唯一语义状态章：实测成片/附结果图用荧光黄(ok)；示例/参考/作者称已测试用暖陶土纸章(stamp)；无媒体用灰线(mute)
+const pillClass = status.tone === 'ok'
+  ? 'status-pill ok'
+  : status.tone === 'copper'
+    ? 'status-pill stamp'
+    : 'status-pill mute';
+const pillIcon = resultMedia
+  ? ('play' as const)
+  : status.tone === 'ok'
+    ? ('check' as const)
+    : coverImage
+      ? ('image' as const)
+      : null;
 ---
-<article class:list={['case-card', { 'search-card': search }]} data-copy-context
+<a class:list={['case-card', { 'search-card': search }]} href={`/cases/${item.slug}/`}
   data-medium={item.medium}
   data-topic={item.topic}
   data-evidence={item.evidence}
   data-search={item.searchText}>
+  <div class="card-head">
+    <span class="card-id">
+      <strong>{item.archiveNo}</strong>
+      <span class="card-id-dot" aria-hidden="true">/</span>
+      <span>{item.medium === 'video' ? '视频' : '图像'}</span>
+    </span>
+    <span class={pillClass}>
+      {pillIcon && <Icon name={pillIcon} size={12} />}
+      {status.text}
+    </span>
+  </div>
+
   <div class="card-media">
     <div class="photo">
       {poster && (
@@ -39,34 +61,28 @@ const hasVisual = Boolean(poster || coverImage);
           : `${item.title} ${coverImage.role === 'reference' ? '输入参考图' : '结果图'}`}
           loading={eager ? 'eager' : 'lazy'} />
       )}
+      {resultMedia && (
+        <span class="card-play-pip" aria-hidden="true">
+          <Icon name="play" size={14} />
+        </span>
+      )}
       {!hasVisual && (
-        <div class={`media-cover media-cover-${item.medium}`}>
-          <span class="cover-note">仅提示词 · 可复制</span>
-          <span class="cover-excerpt">{Array.from(item.promptBlocks[0]?.raw ?? '').slice(0, 200).join('')}</span>
+        <div class="media-cover">
+          <div class="media-cover-top">
+            <span class="cover-kind">{item.medium === 'video' ? 'VIDEO PROMPT' : 'IMAGE PROMPT'}</span>
+            <span class="cover-note">原文可复制</span>
+          </div>
+          <span class="cover-excerpt">{promptExcerpt(item)}</span>
         </div>
       )}
     </div>
   </div>
-  <div class="card-holes" aria-hidden="true"></div>
+
   <div class="card-body">
-    <div class="card-meta">
-      <span>{item.archiveNo}</span>
-      <span>{item.medium === 'video' ? '视频' : '图像'}</span>
-      <EvidenceBadge item={item} />
-    </div>
-    <h3 class="card-title" title={item.title}><a class="card-detail-link" href={`/cases/${item.slug}/`}><span class="card-title-text">{item.title}</span></a></h3>
+    <h3 class="card-title" title={item.title}>{item.title}</h3>
     <p class="card-summary">{item.summary}</p>
     <div class="card-tags">
-      <span class="tag">{item.topic}</span>
-      {item.tags.slice(0, 2).map((t) => <span class="tag">{t}</span>)}
-    </div>
-    <div class="card-copy-row">
-      {payload !== null ? <button class="copy-btn" type="button" data-copy-button
-        data-copy-source={payloadId} data-copy-slug={item.slug} data-copy-title={item.title} data-copy-href={detailHref}>
-        <Icon name="copy" size={16} /><span data-copy-text>复制提示词</span>
-      </button> : item.promptBlocks.length > 1 && <a class="card-segments" href={`/cases/${item.slug}/`} tabindex="-1">分 {item.promptBlocks.length} 段 · 查看并复制</a>}
-      <span class="copy-feedback" data-copy-feedback aria-live="polite"></span>
+      {displayTags.map((t) => <span class="tag">{t}</span>)}
     </div>
   </div>
-  {payload !== null && <script type="application/json" id={payloadId} set:html={JSON.stringify(payload).replace(/</g, '\\u003c')} />}
-</article>
+</a>

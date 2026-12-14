@@ -11,40 +11,22 @@ export function deriveEvidence(item) {
   return item.evidence;
 }
 
-export function evidenceKey(evidence) {
-  return evidence === 'reference-only' ? 'no-record' : evidence;
-}
-
 export function evidenceLabel(item) {
-  switch (evidenceKey(item.evidence)) {
-    case 'film-attached': return { text: '附实测成片', tone: 'attached', icon: 'play' };
-    case 'result-attached': return { text: '附实测结果图', tone: 'attached', icon: 'image' };
-    case 'source-example': return { text: '源资料示例', tone: 'source', icon: 'image' };
-    case 'author-tested': return { text: '作者称已测', tone: 'author', icon: 'check' };
-    default: return { text: '仅提示词', tone: 'plain', icon: 'note' };
+  const video = item.medium === 'video';
+  switch (item.evidence) {
+    case 'film-attached': return { text: '附实测成片', tone: 'ok' };
+    case 'result-attached': return { text: '附结果图', tone: 'ok' };
+    case 'author-tested': return { text: video ? '未附成片' : '未附结果图', tone: 'plain' };
+    case 'source-example': return { text: video ? '附源资料示例视频' : '附源资料示例图', tone: 'copper' };
+    case 'reference-only': return { text: video ? '有参考图 · 未附成片' : '有参考图 · 未附结果图', tone: 'plain' };
+    default: return { text: video ? '暂无成片' : '暂无结果图', tone: 'plain' };
   }
-}
-
-export const SCENARIO_MIN_COUNT = 3;
-export function scenarioChips(items) {
-  const counts = new Map();
-  for (const { topic } of items) {
-    if (topic) counts.set(topic, (counts.get(topic) ?? 0) + 1);
-  }
-  return [...counts].filter(([, count]) => count >= SCENARIO_MIN_COUNT)
-    .map(([topic, count]) => ({ topic, count }))
-    .sort((a, b) => b.count - a.count || a.topic.localeCompare(b.topic, 'zh-Hans-CN'));
-}
-
-/** 单段复制始终取详情页同一份 raw，绝不回退或拼接。 */
-export function cardCopyPayload(item) {
-  return item.promptBlocks?.length === 1 ? item.promptBlocks[0].raw : null;
 }
 
 export function getFilterOptions(items, field) {
   const values = new Map();
   for (const item of items) {
-    const value = field === 'evidence' ? evidenceKey(item[field]) : item[field];
+    const value = item[field];
     if (!value || values.has(value)) continue;
     let label = value;
     if (field === 'evidence') label = evidenceLabel(item).text;
@@ -67,7 +49,7 @@ export function queryTerms(query = '') {
 export function pageMatches(items, filters = {}, limit = PAGE_SIZE) {
   const terms = queryTerms(filters.query);
   const matches = items.filter(item =>
-    ['medium', 'topic', 'evidence'].every(field => !filters[field] || (field === 'evidence' ? evidenceKey(item[field]) === evidenceKey(filters[field]) : item[field] === filters[field]))
+    ['medium', 'topic', 'evidence'].every(field => !filters[field] || item[field] === filters[field])
     && terms.every(term => (item.searchText ?? '').toLowerCase().includes(term)));
   return { matches, shown: matches.slice(0, limit), remaining: Math.max(0, matches.length - limit) };
 }
@@ -89,3 +71,6 @@ export function highlightParts(text, query) {
   return parts;
 }
 
+export function promptExcerpt(item) {
+  return Array.from((item.promptBlocks?.[0]?.raw || item.fullPrompt || '').trim().replace(/\s+/g, ' ')).slice(0, 72).join('');
+}

@@ -17,12 +17,15 @@ const evidenceOptions = getFilterOptions(cases, 'evidence');
 ---
 <SiteLayout title={`${siteTitle} · AI 提示词档案馆`} description={intro} activeNav={medium === 'image' ? 'images' : 'videos'}>
   <div class="container">
-    <section class="case-header" style="padding-bottom:0">
+    <section class="case-header case-header-tight">
       <h1 class="page-title">{siteTitle}</h1>
       <p class="case-summary">{intro}</p>
       {collectionLinks.length > 0 && (
-        <div class="case-tags">
-          {collectionLinks.map((c) => <a class="tag" style="text-decoration:none" href={c.href}>{c.label}</a>)}
+        <div class="collection-bar" aria-label="专题合集">
+          <span class="collection-bar-label">专题合集</span>
+          <div class="case-tags">
+            {collectionLinks.map((c) => <a class="tag" href={c.href}>{c.label}</a>)}
+          </div>
         </div>
       )}
     </section>
